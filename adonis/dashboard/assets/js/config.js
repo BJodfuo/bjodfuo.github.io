@@ -5,7 +5,7 @@
 export const CONFIG = {
     // Your Render service URL (no trailing slash). Must match the backend's
     // DASHBOARD_ORIGINS / DASHBOARD_URL setup — see DASHBOARD.md in the bot repo.
-    apiBase: 'https://adonis-discord-bot.onrender.com',
+    apiBase: 'https://bjodfuo-github-io.onrender.com',
 
     // Where this dashboard is served from on GitHub Pages.
     basePath: '/adonis/dashboard/',
