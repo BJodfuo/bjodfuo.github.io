@@ -1,0 +1,353 @@
+/* Force white text on dark backgrounds globally */
+* {
+    color: #ffffff !important;
+}
+
+/* Discord Color Palette Overrides */
+body { 
+    background-color: #1e1f22 !important;
+    color: #ffffff !important;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    overflow-x: hidden;
+}
+
+/* Top Navigation Header bar */
+.discord-header {
+    background-color: #313338;
+    border-bottom: 2px solid #1e1f22;
+    padding: 12px 24px;
+}
+
+.text-neon-blue { color: #5865f2 !important; }
+.text-cyan { color: #00f2fe !important; }
+.text-muted { color: #949ba4 !important; }
+.text-danger { color: #f04747 !important; }
+.text-white { color: #ffffff !important; }
+
+/* Layout Panels */
+.discord-sidebar {
+    background-color: #2b2d31;
+    border-radius: 8px;
+    padding: 16px;
+    height: 480px;
+    overflow-y: auto;
+}
+
+.discord-sidebar h6 {
+    color: #ffffff !important;
+}
+
+.discord-sidebar label {
+    color: #949ba4 !important;
+}
+
+.discord-chat-container {
+    background-color: #313338;
+    border-radius: 8px;
+    border: 1px solid #4e5058;
+    height: 480px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 16px;
+}
+
+/* Forms & Inputs Custom Styling */
+input, textarea, select, option, .form-control, .form-select {
+    background-color: #383a40 !important;
+    color: #ffffff !important;
+    border: 1px solid #1e1f22 !important;
+}
+input:focus, textarea:focus, select:focus {
+    outline: none !important;
+    border-color: #5865f2 !important;
+    box-shadow: 0 0 8px rgba(88, 101, 242, 0.5) !important;
+    color: #ffffff !important;
+}
+input::placeholder, textarea::placeholder {
+    color: #949ba4 !important;
+}
+
+/* Discord-style Channels lists */
+.channel-item {
+    display: flex;
+    align-items: center;
+    padding: 8px 12px;
+    color: #949ba4;
+    border-radius: 4px;
+    margin-bottom: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 500;
+}
+.channel-item:hover {
+    background-color: #35373c;
+    color: #ffffff !important;
+}
+.channel-item.active-target {
+    background-color: #404249;
+    color: #ffffff !important;
+    border-left: 3px solid #5865f2;
+}
+
+/* Buttons styling */
+.btn-discord-blue {
+    background-color: #5865f2;
+    color: #ffffff !important;
+    font-weight: bold;
+    transition: background-color 0.2s;
+    border: none;
+}
+.btn-discord-blue:hover:not([disabled]) {
+    background-color: #4752c4;
+    color: #ffffff !important;
+}
+.btn-discord-blue:disabled {
+    background-color: #3f4147;
+    color: #72767d !important;
+}
+
+.btn-outline-danger {
+    color: #f04747 !important;
+    border-color: #f04747 !important;
+}
+.btn-outline-danger:hover {
+    background-color: #f04747;
+    color: #ffffff !important;
+}
+
+/* Terminal block at bottom */
+.terminal-panel {
+    background-color: #111214;
+    border: 1px solid #1e1f22;
+    color: #39ff14;
+    font-family: 'Courier New', Courier, monospace;
+    height: 180px;
+    overflow-y: auto;
+    font-size: 0.85rem;
+    border-radius: 6px;
+}
+
+/* Message styling */
+.messages-container {
+    background-color: #2b2d31;
+    border-radius: 4px;
+    padding: 12px;
+    max-height: 250px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.message-item {
+    background-color: #35373c;
+    border-left: 3px solid #5865f2;
+    padding: 10px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.message-item:hover {
+    background-color: #3f4147;
+}
+
+.message-author {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.message-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.message-author-name {
+    color: #5865f2 !important;
+    font-weight: bold;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+.message-author-name:hover {
+    text-decoration: underline;
+    color: #7c8cff !important;
+}
+
+.message-timestamp {
+    color: #72767d !important;
+    font-size: 0.75rem;
+    margin-left: auto;
+}
+
+.message-content {
+    color: #ffffff !important;
+    word-wrap: break-word;
+    margin-left: 40px;
+    margin-top: 4px;
+    line-height: 1.4;
+}
+
+.message-reactions {
+    margin-left: 40px;
+    margin-top: 6px;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.reaction-badge {
+    background-color: #2b2d31;
+    border: 1px solid #4e5058;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    color: #ffffff !important;
+    transition: all 0.2s;
+}
+.reaction-badge:hover {
+    background-color: #4e5058;
+    border-color: #5865f2;
+}
+.reaction-badge.reacted {
+    background-color: #5865f2;
+    border-color: #5865f2;
+    color: #ffffff !important;
+}
+
+/* User info modal/panel */
+.user-info-panel {
+    background-color: #313338;
+    border: 1px solid #4e5058;
+    border-radius: 8px;
+    padding: 16px;
+    margin-top: 10px;
+    color: #ffffff !important;
+}
+
+.user-avatar-large {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-bottom: 12px;
+}
+
+.user-info-item {
+    color: #ffffff !important;
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+}
+
+.user-info-label {
+    color: #949ba4 !important;
+    font-weight: bold;
+    display: inline-block;
+    width: 80px;
+}
+
+/* Close button */
+.close-panel {
+    background-color: #3f4147;
+    color: #ffffff !important;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    margin-top: 10px;
+}
+.close-panel:hover {
+    background-color: #4e5058;
+}
+
+.card {
+    background-color: #313338 !important;
+    border: 1px solid #4e5058 !important;
+}
+
+.card h6 {
+    color: #ffffff !important;
+}
+
+.badge {
+    background-color: #2b2d31 !important;
+    border: 1px solid #4e5058 !important;
+}
+
+.input-group {
+    gap: 8px;
+}
+
+.loading-indicator {
+    text-align: center;
+    color: #949ba4 !important;
+    font-size: 0.85rem;
+    padding: 8px;
+}
+
+.scroll-load-indicator {
+    text-align: center;
+    padding: 8px;
+    color: #949ba4 !important;
+    font-size: 0.8rem;
+}
+
+.scroll-load-indicator.loading {
+    color: #5865f2 !important;
+}
+/* Custom Scrollbar Styles for the Media Picker Container Dropdown Grid */
+#main-input-media-picker ::-webkit-scrollbar {
+    width: 4px;
+}
+#main-input-media-picker ::-webkit-scrollbar-track {
+    background: #1e1f22;
+}
+#main-input-media-picker ::-webkit-scrollbar-thumb {
+    background: #111214;
+    border-radius: 4px;
+}
+
+/* Hover effects for Sticker items */
+.sticker-item-card:hover {
+    background: #35373c !important;
+    border-color: #5865f2 !important;
+    transform: scale(1.03);
+    transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+/* Reaction badges custom layout specs */
+.message-reactions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 6px;
+}
+
+.reaction-badge {
+    background: #2b2d31;
+    border: 1px solid #2b2d31;
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    color: #b5bac1;
+    user-select: none;
+}
+
+.reaction-badge:hover {
+    background: #35373c;
+    border-color: #4e5058;
+}
+
+.reaction-badge.reacted {
+    background: rgba(88, 101, 242, 0.15);
+    border-color: #5865f2;
+    color: #5865f2;
+}

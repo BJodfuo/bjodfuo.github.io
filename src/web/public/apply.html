@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apply to Join — Adonis</title>
+    <style>
+        :root {
+            --bg: #313338;
+            --bg-deeper: #2b2d31;
+            --bg-input: #1e1f22;
+            --bg-hover: #383a40;
+            --text: #dbdee1;
+            --text-muted: #949ba4;
+            --text-header: #f2f3f5;
+            --accent: #5865f2;
+            --accent-hover: #4752c4;
+            --green: #23a55a;
+            --red: #f23f43;
+            --border: #1e1f22;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'gg sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background: #1e1f22;
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 40px 16px;
+        }
+
+        .window {
+            width: 100%;
+            max-width: 560px;
+            background: var(--bg);
+            border-radius: 8px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+            overflow: hidden;
+        }
+
+        .window-header {
+            background: var(--bg-deeper);
+            padding: 16px 20px;
+            border-bottom: 1px solid #1f2023;
+        }
+        .window-header h1 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-header);
+        }
+        .window-header p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .window-body {
+            padding: 20px;
+        }
+
+        .banner {
+            background: linear-gradient(135deg, #5865f2 0%, #00f2fe 100%);
+            border-radius: 6px;
+            padding: 18px;
+            margin-bottom: 20px;
+            color: #fff;
+            text-align: center;
+        }
+        .banner h2 { font-size: 1.3rem; font-weight: 800; }
+        .banner span { opacity: 0.9; font-size: 0.85rem; }
+
+        .field {
+            margin-bottom: 18px;
+        }
+        .field label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+        }
+        .field label .required {
+            color: var(--red);
+        }
+        .field input,
+        .field textarea {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            color: var(--text-header);
+            padding: 10px 12px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.15s;
+            resize: vertical;
+        }
+        .field input:focus,
+        .field textarea:focus {
+            border-color: var(--accent);
+        }
+        .field input::placeholder,
+        .field textarea::placeholder {
+            color: #6d6f78;
+        }
+
+        .hint {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            padding: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 6px;
+        }
+        .submit-btn:hover { background: var(--accent-hover); }
+        .submit-btn:disabled { background: #4f545c; cursor: not-allowed; }
+
+        .oauth-btn {
+            width: 100%;
+            background: #5865f2;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            padding: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .oauth-btn:hover { background: #4752c4; }
+        .oauth-btn svg { width: 22px; height: 22px; }
+
+        .identity-box {
+            background: var(--bg-deeper);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 12px 14px;
+            margin-bottom: 16px;
+            display: none;
+            align-items: center;
+            gap: 12px;
+        }
+        .identity-box .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--accent);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: #fff;
+            overflow: hidden;
+        }
+        .identity-box .avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .identity-box .info { flex: 1; }
+        .identity-box .info .name { font-weight: 700; color: var(--text-header); }
+        .identity-box .info .uid { font-size: 0.78rem; color: var(--text-muted); }
+        .identity-box .badge { color: var(--green); font-size: 0.72rem; font-weight: 700; }
+
+        .alert {
+            border-radius: 4px;
+            padding: 12px 14px;
+            font-size: 0.9rem;
+            margin-bottom: 16px;
+            display: none;
+        }
+        .alert.error { background: rgba(242,63,67,0.15); color: #ff8a8c; border: 1px solid #7a3a3c; }
+        .alert.success { background: rgba(35,165,90,0.15); color: #7ae0a0; border: 1px solid #3a6b4a; }
+
+        .footer-note {
+            text-align: center;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-top: 16px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 12px;
+        }
+        .spinner {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 2px solid var(--bg-hover);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            vertical-align: middle;
+            margin-right: 6px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .discord-logo {
+            fill: #fff;
+        }
+    </style>
+</head>
+<body>
+    <div class="window">
+        <div class="window-header">
+            <h1>⛈️ ADONIS — Member Application</h1>
+            <p>Tell us a little about yourself. Our automated review system will process your submission.</p>
+        </div>
+
+        <div class="window-body">
+            <div class="banner">
+                <h2>BECOME ADONIS</h2>
+                <span>Fill out the form below to request access to the community</span>
+            </div>
+
+            <div id="alert" class="alert"></div>
+
+            <!-- Discord identity verification (OAuth) -->
+            <button type="button" class="oauth-btn" id="oauth-btn" style="display:none;" onclick="startOAuth()">
+                <svg class="discord-logo" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189z"/>
+                </svg>
+                Continue with Discord
+            </button>
+
+            <!-- Verified identity display -->
+            <div class="identity-box" id="identity-box">
+                <div class="avatar" id="identity-avatar">?</div>
+                <div class="info">
+                    <div class="name" id="identity-name">—</div>
+                    <div class="uid" id="identity-uid">—</div>
+                </div>
+                <div class="badge">✓ Verified</div>
+            </div>
+
+            <form id="apply-form" onsubmit="submitApplication(event)">
+                <input type="hidden" id="guild-id">
+                <input type="hidden" id="did-token">
+                <div id="questions"></div>
+
+                <button type="submit" class="submit-btn" id="submit-btn">Submit Application</button>
+                <div class="loading" id="loading">
+                    <div class="spinner"></div> Submitting...
+                </div>
+            </form>
+
+            <div class="footer-note">Applications require a Discord account. Verify your identity to continue.</div>
+        </div>
+    </div>
+
+    <script>
+        let currentQuestions = [];
+        let verifiedIdentity = null;
+
+        // Read guildId from URL query param (?guild=XXXX)
+        window.addEventListener('load', function() {
+            const params = new URLSearchParams(window.location.search);
+            const guildId = params.get('guild') || params.get('guildId');
+            const did = params.get('did') || '';
+
+            document.getElementById('guild-id').value = guildId || '';
+            document.getElementById('did-token').value = did || '';
+
+            loadQuestions(guildId);
+            checkOAuth(did, guildId);
+
+            if (!guildId) {
+                showAlert('⚠️ This application link is missing a server context (guildId). Please use the link provided by the server.', 'error');
+            }
+        });
+
+        // Dynamically load custom questions from the server config (authorization datastore)
+        async function loadQuestions(guildId) {
+            const container = document.getElementById('questions');
+            if (!guildId) {
+                container.innerHTML = '<div class="alert error">Missing server context.</div>';
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/apply/questions?guild=' + encodeURIComponent(guildId));
+                const data = await res.json();
+                if (!data.success) throw new Error(data.error || 'Failed to load questions');
+
+                currentQuestions = Array.isArray(data.questions) && data.questions.length > 0
+                    ? data.questions
+                    : getDefaultQuestions();
+
+                renderQuestions();
+            } catch (err) {
+                console.error('Failed to load questions:', err);
+                // Fall back to defaults so the form still works
+                currentQuestions = getDefaultQuestions();
+                renderQuestions();
+            }
+        }
+
+        function getDefaultQuestions() {
+            return [
+                { id: 'discord_username', label: 'Discord Username', type: 'text', required: true, placeholder: 'e.g. yourusername' },
+                { id: 'discord_id', label: 'Discord User ID', type: 'text', required: true, placeholder: 'e.g. 123456789012345678' },
+                { id: 'age', label: 'Your Age', type: 'text', required: true, placeholder: 'e.g. 18' },
+                { id: 'why_join', label: 'Why do you want to join?', type: 'textarea', required: true, placeholder: 'Tell us why...' },
+                { id: 'experience', label: 'Experience / What can you bring?', type: 'textarea', required: true, placeholder: 'Share your skills...' },
+                { id: 'referral', label: 'How did you hear about us?', type: 'text', required: false, placeholder: 'e.g. friend, YouTube, game' }
+            ];
+        }
+
+        function renderQuestions() {
+            const container = document.getElementById('questions');
+            container.innerHTML = '';
+
+            currentQuestions.forEach((q, idx) => {
+                const qid = q.id || ('q_' + idx);
+                const required = q.required;
+
+                const field = document.createElement('div');
+                field.className = 'field';
+
+                const label = document.createElement('label');
+                label.setAttribute('for', qid);
+                label.innerHTML = escapeHtml(q.label || ('Question ' + (idx + 1)));
+                if (required) label.innerHTML += ' <span class="required">*</span>';
+                field.appendChild(label);
+
+                if (q.type === 'textarea') {
+                    const ta = document.createElement('textarea');
+                    ta.id = qid;
+                    ta.name = qid;
+                    ta.rows = 4;
+                    if (required) ta.required = true;
+                    if (q.placeholder) ta.placeholder = q.placeholder;
+                    field.appendChild(ta);
+                } else {
+                    const input = document.createElement('input');
+                    input.type = q.type || 'text';
+                    input.id = qid;
+                    input.name = qid;
+                    if (required) input.required = true;
+                    if (q.placeholder) input.placeholder = q.placeholder;
+                    field.appendChild(input);
+                }
+
+                if (q.hint) {
+                    const hint = document.createElement('div');
+                    hint.className = 'hint';
+                    hint.textContent = q.hint;
+                    field.appendChild(hint);
+                }
+
+                container.appendChild(field);
+            });
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // ---------- Discord OAuth ----------
+        async function checkOAuth(did, guildId) {
+            if (did) {
+                try {
+                    const res = await fetch('/api/apply/oauth/identity?did=' + encodeURIComponent(did));
+                    const data = await res.json();
+                    if (data.success) {
+                        setIdentity(data.identity);
+                        return;
+                    }
+                } catch (e) { console.error('OAuth identity fetch failed:', e); }
+            }
+
+            // Check if OAuth is available; if so show the button
+            try {
+                const res = await fetch('/api/apply/oauth?guild=' + encodeURIComponent(guildId || ''));
+                const data = await res.json();
+                if (data.enabled) {
+                    document.getElementById('oauth-btn').style.display = 'flex';
+                }
+            } catch (e) { /* OAuth label hidden */ }
+        }
+
+        function startOAuth() {
+            const guildId = document.getElementById('guild-id').value;
+            window.location.href = '/api/oauth/discord?guild=' + encodeURIComponent(guildId);
+        }
+
+        function setIdentity(identity) {
+            verifiedIdentity = identity;
+            document.getElementById('oauth-btn').style.display = 'none';
+
+            const box = document.getElementById('identity-box');
+            box.style.display = 'flex';
+
+            document.getElementById('identity-name').textContent = identity.global_name || identity.username || 'Applicant';
+            document.getElementById('identity-uid').textContent = '@' + (identity.username || 'unknown') + ' • ID: ' + (identity.id || 'N/A');
+
+            const avatarEl = document.getElementById('identity-avatar');
+            if (identity.avatar) {
+                avatarEl.innerHTML = '<img src="https://cdn.discordapp.com/avatars/' + identity.id + '/' + identity.avatar + '.png?size=80" alt="">';
+            } else {
+                avatarEl.textContent = (identity.username || '?')[0].toUpperCase();
+            }
+
+            // Auto-fill discord username/id fields if present
+            const unameField = document.querySelector('#discord_username');
+            if (unameField) unameField.value = identity.username || '';
+            const uidField = document.querySelector('#discord_id');
+            if (uidField) uidField.value = identity.id || '';
+        }
+
+        // ---------- Submit ----------
+        async function submitApplication(event) {
+            event.preventDefault();
+            const alertEl = document.getElementById('alert');
+            const btn = document.getElementById('submit-btn');
+            const loading = document.getElementById('loading');
+
+            alertEl.style.display = 'none';
+
+            const guildId = document.getElementById('guild-id').value;
+            if (!guildId) {
+                showAlert('❌ Missing server context. Please use the application link provided by the server.', 'error');
+                return;
+            }
+
+            // Build qa from rendered questions
+            const qa = [];
+            let ok = true;
+            currentQuestions.forEach((q, idx) => {
+                const qid = q.id || ('q_' + idx);
+                const el = document.getElementById(qid);
+                const answer = el ? el.value.trim() : '';
+                if (q.required && !answer) { ok = false; }
+                qa.push({ question: q.label || qid, answer: answer || 'Not specified' });
+            });
+
+            if (!ok) {
+                showAlert('❌ Please fill in all required fields.', 'error');
+                return;
+            }
+
+            // Determine applicant identity
+            let applicantId = verifiedIdentity ? verifiedIdentity.id : '';
+            let applicantTag = verifiedIdentity ? (verifiedIdentity.global_name || verifiedIdentity.username) : '';
+
+            // Fall back to manual fields if present
+            if (!applicantTag) {
+                const unameField = document.querySelector('#discord_username');
+                if (unameField) applicantTag = unameField.value.trim();
+            }
+            if (!applicantId) {
+                const uidField = document.querySelector('#discord_id');
+                if (uidField) applicantId = uidField.value.trim();
+            }
+
+            btn.disabled = true;
+            loading.style.display = 'block';
+
+            try {
+                const res = await fetch('/api/apply', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ guildId, applicantId, applicantTag, qa })
+                });
+
+                const data = await res.json();
+
+                if (res.ok && data.success) {
+                    showAlert('✅ Application submitted successfully! Our team will review it.', 'success');
+                    document.getElementById('apply-form').reset();
+                } else {
+                    showAlert('❌ ' + (data.error || 'Submission failed. Please try again.'), 'error');
+                }
+            } catch (err) {
+                console.error('Submission error:', err);
+                showAlert('❌ Network error. Please try again.', 'error');
+            } finally {
+                btn.disabled = false;
+                loading.style.display = 'none';
+            }
+        }
+
+        function showAlert(text, type) {
+            const alertEl = document.getElementById('alert');
+            alertEl.className = 'alert ' + type;
+            alertEl.innerHTML = text;
+            alertEl.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

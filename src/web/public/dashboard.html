@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Bot Control Console</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        body {
+            background-color: #1e1f22;
+            color: #dbdee1;
+            font-family: 'gg sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            background-color: #2b2d31;
+            border-right: 1px solid #111214;
+            height: 100vh;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .channel-item {
+            padding: 8px 12px;
+            margin: 2px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            color: #949ba4;
+            transition: background 0.15s, color 0.15s;
+        }
+        .channel-item:hover {
+            background-color: #35373c;
+            color: #dbdee1;
+        }
+        .channel-item.active-target {
+            background-color: #404249;
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .chat-area {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            height: 100dvh;
+            background-color: #313338;
+        }
+
+        .chat-header {
+            background-color: #313338;
+            border-bottom: 1px solid #1f2023;
+            padding: 12px 20px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+
+        .messages-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .message-item {
+            background: #2b2d31;
+            border-radius: 8px;
+            padding: 10px 14px;
+            position: relative;
+        }
+        .message-item:hover .message-management-actions {
+            opacity: 1;
+        }
+
+        .message-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            margin-right: 12px;
+        }
+
+        .message-author-name {
+            font-weight: 600;
+            color: #f2f3f5;
+            cursor: pointer;
+        }
+        .message-author-name:hover {
+            text-decoration: underline;
+        }
+
+        .message-timestamp {
+            font-size: 0.75rem;
+            color: #949ba4;
+            margin-left: 8px;
+        }
+
+        .message-management-actions {
+            opacity: 0;
+            transition: opacity 0.15s ease-in-out;
+        }
+
+        .message-content {
+            margin-top: 4px;
+            color: #dbdee1;
+            word-break: break-word;
+            white-space: pre-wrap;
+        }
+
+        .message-reactions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-top: 6px;
+        }
+        .reaction-badge {
+            background: #2b2d31;
+            border: 1px solid #383a40;
+            border-radius: 6px;
+            padding: 2px 6px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+        }
+        .reaction-badge.reacted {
+            background: #3b4269;
+            border-color: #5865f2;
+        }
+
+        .chat-input-wrapper {
+            padding: 0 20px 20px 20px;
+            background-color: #313338;
+        }
+
+        .chat-input-box {
+            background-color: #383a40;
+            border-radius: 8px;
+            padding: 8px 12px;
+        }
+
+        .chat-input-box textarea {
+            background: transparent;
+            border: none;
+            color: #dbdee1;
+            resize: none;
+            outline: none;
+            width: 100%;
+        }
+        .chat-input-box textarea::placeholder {
+            color: #87898c;
+        }
+
+        .terminal-panel {
+            background-color: #111214;
+            border-left: 1px solid #2b2d31;
+            height: 100vh;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        #terminal-console, #terminal-logs {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+            font-size: 0.85rem;
+            color: #2ecc71;
+        }
+
+        /* Custom poll layout */
+        .poll-container {
+            background: #2b2d31;
+            border: 1px solid #383a40;
+            border-radius: 8px;
+            padding: 12px;
+            max-width: 480px;
+            margin-top: 8px;
+        }
+        .poll-option-btn {
+            background: #313338;
+            border: 1px solid #404249;
+            color: #dbdee1;
+            border-radius: 6px;
+            padding: 8px 12px;
+            width: 100%;
+            text-align: left;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s ease;
+        }
+        .poll-option-btn:hover {
+            background: #383a40;
+            border-color: #5865f2;
+            color: #fff;
+        }
+        .poll-option-btn.voted {
+            border-color: #5865f2;
+            background: rgba(88, 101, 242, 0.15);
+        }
+
+        /* Custom scrollbars */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #2b2d31; }
+        ::-webkit-scrollbar-thumb { background: #1a1b1e; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #111214; }
+
+        /* Mobile Adjustments & Responsive Navigation */
+        @media (max-width: 767.98px) {
+            .app-view-container {
+                padding-bottom: 56px; /* Height of bottom nav */
+            }
+            .sidebar, .chat-area, .terminal-panel {
+                height: calc(100dvh - 56px);
+            }
+            .mobile-tab-pane {
+                display: none !important;
+            }
+            .mobile-tab-pane.active-tab {
+                display: flex !important;
+            }
+            .mobile-bottom-nav {
+                display: flex !important;
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                height: 56px;
+                background-color: #1e1f22;
+                border-top: 1px solid #2b2d31;
+                z-index: 1050;
+            }
+            .mobile-bottom-nav button {
+                flex: 1;
+                border: none;
+                background: transparent;
+                color: #949ba4;
+                font-size: 0.75rem;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                padding: 6px 0;
+            }
+            .mobile-bottom-nav button.active {
+                color: #5865f2;
+            }
+            .mobile-bottom-nav button i {
+                font-size: 1.2rem;
+                margin-bottom: 2px;
+            }
+            .chat-input-wrapper {
+                padding: 0 10px 10px 10px;
+            }
+            .message-management-actions {
+                opacity: 1; /* Always show management buttons on touch devices */
+            }
+            .chat-header {
+                padding: 8px 12px;
+            }
+        }
+
+        @media (min-width: 768px) {
+            .mobile-bottom-nav {
+                display: none !important;
+            }
+            .mobile-tab-pane {
+                display: flex !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container-fluid p-0 app-view-container">
+    <div class="row g-0 h-100">
+        
+        <!-- LEFT SIDEBAR: Guilds & Channels -->
+        <div class="col-12 col-md-3 col-lg-2 sidebar mobile-tab-pane" id="view-sidebar">
+            <div class="p-3 border-bottom border-dark">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <span class="fw-bold text-light text-truncate" id="bot-tag">Loading...</span>
+                    <span class="badge bg-success" id="ping-badge">Ping: 0 ms</span>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-sm btn-dark w-100" id="ai-toggle-btn" onclick="toggleAiAutomation()">🤖 AI: ON</button>
+                    <button class="btn btn-sm btn-outline-danger" title="Logout" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i></button>
+                </div>
+            </div>
+
+            <!-- Server Selector -->
+            <div class="p-2">
+                <select class="form-select form-select-sm bg-dark text-light border-secondary mb-2" id="guild-selector" onchange="handleGuildSelected()">
+                    <option value="">-- Choose Server Context --</option>
+                </select>
+
+                <!-- Direct Message Target Quick Input -->
+                <div class="input-group input-group-sm">
+                    <input type="text" class="form-control bg-dark text-light border-secondary" id="dm-user-id" placeholder="Direct Message User ID">
+                    <button class="btn btn-primary" onclick="setDmTarget(); switchMobileTab('chat');"><i class="fa-solid fa-paper-plane"></i></button>
+                </div>
+
+                <!-- Per-Server Configuration Panel (shown when a guild is selected) -->
+                <div class="mt-2 d-none" id="server-config-panel">
+                    <div class="card bg-dark border-secondary">
+<div class="card-header bg-dark py-2 d-flex justify-content-between align-items-center">
+                            <span class="small fw-bold text-uppercase text-muted"><i class="fa-solid fa-sliders me-1"></i> Server Config</span>
+                            <div class="d-flex gap-1">
+                                <button class="btn btn-sm btn-outline-secondary text-light py-0 px-1" title="Refresh Config" onclick="loadServerConfig()">
+                                    <i class="fa-solid fa-rotate"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-secondary text-light py-0 px-1" id="server-config-toggle-btn" title="Hide Config" onclick="toggleServerConfig()">
+                                    <i class="fa-solid fa-chevron-up" id="server-config-toggle-icon"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body p-2" id="server-config-body">
+                            <!-- AI Auto-Reply Toggle -->
+                            <div class="form-check form-switch d-flex justify-content-between align-items-center mb-2">
+                                <label class="form-check-label small" for="config-ai-auto-reply">
+                                    🤖 AI Auto-Reply
+                                </label>
+                                <input class="form-check-input" type="checkbox" id="config-ai-auto-reply" onchange="saveAiAutoReply()">
+                            </div>
+                            <div class="small text-muted" style="font-size:0.7rem;">Allow Adonis to auto-reply to pings in this server.</div>
+
+                            <hr class="border-secondary my-2">
+
+                            <!-- Auto Server Review Instructions -->
+                            <div class="mb-1">
+                                <label class="form-label small fw-bold text-muted" for="config-auto-review-instr">🤖 Auto Server Review Instructions</label>
+                                <textarea class="form-control form-control-sm bg-secondary text-light border-0" id="config-auto-review-instr" rows="4" placeholder="AI criteria for accepting/ignoring/declining applications (max 1024 chars). Leave blank to disable." maxlength="1024"></textarea>
+                                <div class="text-end text-muted" style="font-size:0.65rem;"><span id="config-instr-counter">0</span>/1024</div>
+                            </div>
+
+                            <!-- Auto Review Log Channel -->
+                            <div class="mb-2">
+                                <label class="form-label small fw-bold text-muted" for="config-auto-review-log">📋 Review Log Channel ID</label>
+                                <input type="text" class="form-control form-control-sm bg-secondary text-light border-0" id="config-auto-review-log" placeholder="Channel ID (blank to clear)">
+                            </div>
+
+<button class="btn btn-sm btn-primary w-100" onclick="saveServerConfig()">💾 Save Config</button>
+                            <div class="mt-1 text-center small" id="server-config-status"></div>
+
+                            <hr class="border-secondary my-2">
+
+                            <!-- Application Form Questions Editor -->
+                            <div class="mb-1">
+                                <label class="form-label small fw-bold text-muted">📋 Application Form Questions</label>
+                                <div class="small text-muted mb-1" style="font-size:0.7rem;">Admins can customize the questions applicants see. Each row = label + type + required.</div>
+                                <div id="app-questions-list" class="d-flex flex-column gap-1 mb-2"></div>
+                                <button class="btn btn-sm btn-outline-secondary w-100 mb-1" onclick="addAppQuestionRow()">+ Add Question</button>
+                                <button class="btn btn-sm btn-outline-danger w-100 mb-1" onclick="resetAppQuestions()">↺ Reset to Defaults</button>
+                                <button class="btn btn-sm btn-primary w-100" onclick="saveAppQuestions()">💾 Save Questions</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-3 pt-2 text-muted fw-bold small text-uppercase" style="font-size: 0.7rem;">Channels / Targets</div>
+            
+            <!-- Channels List -->
+            <div class="flex-grow-1 overflow-auto" id="channels-list">
+                <div class="text-muted small p-3">Choose a server above.</div>
+            </div>
+
+            <!-- System Stats Footer -->
+            <div class="p-2 border-top border-dark bg-dark small text-muted">
+                <div>Guilds: <span id="guilds-count" class="text-light">0</span></div>
+                <div>Members: <span id="members-count" class="text-light">0</span></div>
+            </div>
+        </div>
+
+        <!-- CENTER: Chat Engine & Feed -->
+        <div class="col-12 col-md-6 col-lg-7 chat-area mobile-tab-pane active-tab" id="view-chat">
+            
+            <!-- Header -->
+            <div class="chat-header d-flex justify-content-between align-items-center">
+                <div class="text-truncate me-2">
+                    <h5 class="m-0 fw-bold text-light text-truncate" id="chat-header-title">No Active Target Selected</h5>
+                    <small class="text-muted d-none d-sm-block text-truncate" id="chat-header-desc">Choose a channel or enter a Direct Message ID from the left sidebar to start transmitting.</small>
+                </div>
+                <div class="d-flex gap-1 flex-shrink-0">
+                    <button class="btn btn-sm btn-outline-warning me-1" onclick="triggerUtility('announce')"><i class="fa-solid fa-bullhorn"></i> <span class="d-none d-sm-inline">Broadcast</span></button>
+                    <button class="btn btn-sm btn-outline-danger" onclick="triggerUtility('shutdown')"><i class="fa-solid fa-power-off"></i> <span class="d-none d-sm-inline">Shutdown</span></button>
+                </div>
+            </div>
+
+            <!-- Messages Stream -->
+            <div class="messages-container" id="messages-container">
+                <div class="text-center py-4">
+                    <span class="d-block text-muted small mb-1">🤖 READY TO OUTGOING DISPATCH</span>
+                    <span class="text-muted small">Select a channel to view recent messages, or start transmitting.</span>
+                </div>
+            </div>
+
+            <!-- Input Pipeline -->
+            <div class="chat-input-wrapper">
+                
+                <!-- Active Reply Indicator Bar -->
+                <div id="reply-indicator" class="d-none justify-content-between align-items-center bg-dark p-2 rounded-top border-bottom border-secondary mb-1">
+                    <span class="small text-info">Replying to <strong id="reply-user-target">@User</strong></span>
+                    <button class="btn btn-sm btn-text text-danger p-0 border-0" onclick="cancelReply()">✕ Cancel</button>
+                </div>
+
+                <!-- Attachment Previews Bar -->
+                <div id="attachment-preview-bar" class="d-none flex-wrap gap-2 bg-dark p-2 rounded-top border-bottom border-secondary mb-1"></div>
+
+                <!-- Active Embed Attached Status Bar -->
+                <div id="embed-status-bar" class="d-none justify-content-between align-items-center bg-dark p-2 rounded-top border-bottom border-secondary mb-1">
+                    <span class="small text-success"><i class="fa-solid fa-receipt"></i> Custom Embed Attached</span>
+                    <div>
+                        <button class="btn btn-sm btn-outline-light py-0 px-1" style="font-size:0.75rem" onclick="openEmbedModal()">Edit</button>
+                        <button class="btn btn-sm btn-outline-danger py-0 px-1" style="font-size:0.75rem" onclick="clearEmbedConfig()">Remove</button>
+                    </div>
+                </div>
+
+                <!-- Main Input Box -->
+                <div class="chat-input-box">
+                    <textarea id="message-payload" rows="2" placeholder="Send a message or payload..." disabled></textarea>
+
+                    <!-- Bottom Action Controls -->
+                    <div class="d-flex justify-content-between align-items-center mt-2 flex-wrap gap-2">
+                        <div class="d-flex gap-1 gap-sm-2 align-items-center flex-wrap">
+                            
+                            <!-- Hidden File Input -->
+                            <input type="file" id="attachment-file-input" multiple class="d-none">
+                            <button class="btn btn-sm btn-outline-secondary text-light" title="Attach File" onclick="document.getElementById('attachment-file-input').click()">
+                                <i class="fa-solid fa-paperclip"></i>
+                            </button>
+
+                            <!-- Embed Builder Button -->
+                            <button class="btn btn-sm btn-outline-secondary text-light" title="Build Embed" onclick="openEmbedModal()">
+                                <i class="fa-solid fa-newspaper"></i> <span class="d-none d-sm-inline">Embed</span>
+                            </button>
+
+                            <!-- Poll Builder Button -->
+                            <button class="btn btn-sm btn-outline-secondary text-light" title="Create Poll" onclick="openPollModal()">
+                                <i class="fa-solid fa-square-poll-vertical"></i> <span class="d-none d-sm-inline">Poll</span>
+                            </button>
+
+                            <!-- Emoji / Sticker Picker Trigger -->
+                            <button class="btn btn-sm btn-outline-secondary text-light" title="Custom Emojis & Stickers" onclick="toggleMainInputPicker(event)">
+                                <i class="fa-solid fa-face-smile"></i>
+                            </button>
+                        </div>
+
+                        <button class="btn btn-primary btn-sm px-3 px-sm-4 fw-bold ms-auto" id="send-dispatch-btn" onclick="transmitPayload()" disabled>
+                            Send <i class="fa-solid fa-paper-plane ms-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Popover Panel for Main Emoji/Sticker Pickers -->
+                <div id="main-chat-picker-container" class="card border-secondary shadow p-3 mt-2 d-none" style="background-color: #2b2d31;">
+                    <ul class="nav nav-tabs nav-justified mb-2" id="pickerTab" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active py-1 text-light" id="emojis-tab" data-bs-toggle="tab" data-bs-target="#picker-emojis" type="button" role="tab">Emojis</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link py-1 text-light" id="stickers-tab" data-bs-toggle="tab" data-bs-target="#picker-stickers" type="button" role="tab">Stickers</button>
+                        </li>
+                    </ul>
+                    <div class="tab-content" id="pickerTabContent">
+                        <div class="tab-pane fade show active overflow-auto" id="picker-emojis" role="tabpanel" style="max-height: 150px;">
+                            <div id="picker-emojis-list" class="d-flex flex-wrap gap-2"></div>
+                        </div>
+                        <div class="tab-pane fade overflow-auto" id="picker-stickers" role="tabpanel" style="max-height: 150px;">
+                            <div id="picker-stickers-list" class="d-flex flex-wrap gap-3 justify-content-center"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- RIGHT SIDEBAR: Terminal & Live System Logs -->
+        <div class="col-12 col-md-3 col-lg-3 terminal-panel mobile-tab-pane" id="view-terminal">
+            <div class="p-2 border-bottom border-secondary d-flex justify-content-between align-items-center bg-dark">
+                <span class="small fw-bold text-uppercase text-muted"><i class="fa-solid fa-terminal me-1"></i> Console Gateway</span>
+            </div>
+            
+            <div id="terminal-console"></div>
+
+            <div class="p-2 border-top border-secondary bg-dark">
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-black border-secondary text-success">$</span>
+                    <input type="text" class="form-control bg-black text-success border-secondary" id="terminal-input" placeholder="Execute command..." onkeydown="handleTerminalKey(event)">
+                </div>
+            </div>
+            
+            <div class="p-2 border-top border-secondary bg-dark small text-muted fw-bold">Live System Stream</div>
+            <div id="terminal-logs" class="border-top border-secondary"></div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Mobile Bottom Navigation Bar -->
+<div class="mobile-bottom-nav">
+    <button type="button" class="nav-item-btn" id="nav-btn-sidebar" onclick="switchMobileTab('sidebar')">
+        <i class="fa-solid fa-list-ul"></i>
+        <span>Channels</span>
+    </button>
+    <button type="button" class="nav-item-btn active" id="nav-btn-chat" onclick="switchMobileTab('chat')">
+        <i class="fa-solid fa-comments"></i>
+        <span>Chat</span>
+    </button>
+    <button type="button" class="nav-item-btn" id="nav-btn-terminal" onclick="switchMobileTab('terminal')">
+        <i class="fa-solid fa-terminal"></i>
+        <span>Console</span>
+    </button>
+</div>
+
+<!-- MODAL: Embed Builder -->
+<div class="modal fade" id="embedModal" tabindex="-1" aria-labelledby="embedModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-dark text-light border-secondary">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title" id="embedModalLabel"><i class="fa-solid fa-newspaper me-2"></i>Configure Discord Embed</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-2">
+                    <label class="form-label small text-muted">Author Name</label>
+                    <input type="text" class="form-control form-control-sm bg-secondary text-light border-0" id="embed-author-input" placeholder="Author name">
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small text-muted">Title</label>
+                    <input type="text" class="form-control form-control-sm bg-secondary text-light border-0" id="embed-title-input" placeholder="Embed title">
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small text-muted">Description</label>
+                    <textarea class="form-control form-control-sm bg-secondary text-light border-0" id="embed-desc-input" rows="3" placeholder="Embed description..."></textarea>
+                </div>
+                <div class="row g-2 mb-2">
+                    <div class="col-8">
+                        <label class="form-label small text-muted">Image URL</label>
+                        <input type="text" class="form-control form-control-sm bg-secondary text-light border-0" id="embed-image-input" placeholder="https://...">
+                    </div>
+                    <div class="col-4">
+                        <label class="form-label small text-muted">Color</label>
+                        <input type="color" class="form-control form-control-sm form-control-color w-100 bg-secondary border-0" id="embed-color-input" value="#5865f2">
+                    </div>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small text-muted">Thumbnail URL</label>
+                    <input type="text" class="form-control form-control-sm bg-secondary text-light border-0" id="embed-thumb-input" placeholder="https://...">
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small text-muted">Footer Text</label>
+                    <input type="text" class="form-control form-control-sm bg-secondary text-light border-0" id="embed-footer-input" placeholder="Footer text">
+                </div>
+            </div>
+            <div class="modal-footer border-secondary">
+                <button type="button" class="btn btn-sm btn-outline-danger me-auto" onclick="clearEmbedConfig()">Reset Embed</button>
+                <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-sm btn-primary" onclick="saveEmbedConfig()">Attach Embed</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: Poll Builder -->
+<div class="modal fade" id="pollModal" tabindex="-1" aria-labelledby="pollModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-dark text-light border-secondary">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title" id="pollModalLabel"><i class="fa-solid fa-square-poll-vertical me-2"></i>Create Poll</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label small text-muted">Poll Question / Topic</label>
+                    <input type="text" class="form-control form-control-sm bg-secondary text-light border-0" id="poll-question-input" placeholder="e.g. What game should we play tonight?">
+                </div>
+                
+                <div class="mb-2">
+                    <label class="form-label small text-muted d-flex justify-content-between align-items-center">
+                        <span>Poll Options</span>
+                        <button type="button" class="btn btn-link btn-sm p-0 text-info text-decoration-none" onclick="addPollOptionInput()">+ Add Option</button>
+                    </label>
+
+                    <div id="poll-options-container" class="d-flex flex-column gap-2">
+                        <!-- Option 1 -->
+                        <div class="input-group input-group-sm poll-option-row">
+                            <button class="btn btn-outline-secondary text-light poll-emoji-btn" type="button" onclick="togglePollEmojiPicker(event, this)">
+                                <span class="selected-emoji">🔘</span>
+                            </button>
+                            <input type="text" class="form-control bg-secondary text-light border-0 poll-option-field" placeholder="Option 1">
+                        </div>
+                        <!-- Option 2 -->
+                        <div class="input-group input-group-sm poll-option-row">
+                            <button class="btn btn-outline-secondary text-light poll-emoji-btn" type="button" onclick="togglePollEmojiPicker(event, this)">
+                                <span class="selected-emoji">🔘</span>
+                            </button>
+                            <input type="text" class="form-control bg-secondary text-light border-0 poll-option-field" placeholder="Option 2">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-2 mt-3">
+                    <label class="form-label small text-muted">Duration (Hours)</label>
+                    <select class="form-select form-select-sm bg-secondary text-light border-0" id="poll-duration-select">
+                        <option value="1">1 Hour</option>
+                        <option value="8">8 Hours</option>
+                        <option value="24" selected>24 Hours</option>
+                        <option value="72">3 Days</option>
+                        <option value="168">1 Week</option>
+                    </select>
+                </div>
+
+                <div class="form-check mt-2">
+                    <input class="form-check-input" type="checkbox" id="poll-multiselect-check">
+                    <label class="form-check-label small text-muted" for="poll-multiselect-check">
+                        Allow multiple selections
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer border-secondary">
+                <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-sm btn-primary" onclick="dispatchPoll()">Create & Send Poll</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap 5 Bundle JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Mobile View Handler Script -->
+<script>
+    function switchMobileTab(tabName) {
+        if (window.innerWidth >= 768) return;
+
+        // Hide all panes
+        document.querySelectorAll('.mobile-tab-pane').forEach(pane => {
+            pane.classList.remove('active-tab');
+        });
+
+        // Deactivate all nav buttons
+        document.querySelectorAll('.mobile-bottom-nav button').forEach(btn => {
+            btn.classList.remove('active');
+        });
+
+        // Activate target pane and nav button
+        const targetPane = document.getElementById(`view-${tabName}`);
+        const targetBtn = document.getElementById(`nav-btn-${tabName}`);
+
+        if (targetPane) targetPane.classList.add('active-tab');
+        if (targetBtn) targetBtn.classList.add('active');
+    }
+</script>
+<!-- Dashboard Script -->
+<script src="/dashboard.js"></script>
+
+</body>
+</html>

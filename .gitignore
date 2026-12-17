@@ -1,0 +1,12 @@
+# Dependency folders
+node_modules/
+
+# Sensitive environment variables and tokens
+.env
+
+# Firebase service account credential keys
+firebase-key.json
+wrongfirebase-key.json
+
+# Dashboard: pristine copy of adonis_rules.jsonc kept while a dashboard override is active
+src/config/.adonis_rules.repo.jsonc
