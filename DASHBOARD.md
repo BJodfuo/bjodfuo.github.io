@@ -15,7 +15,7 @@ The old cookie-based dashboard served at `/dashboard` on Render keeps working un
 ### 1.1 Discord developer portal
 
 1. Open your bot application and go to **OAuth2 → Redirects**.
-2. Add `https://<your-service>.onrender.com/api/v1/auth/discord/callback`.
+2. Add `https://bjodfuo-github-io.onrender.com/api/v1/auth/discord/callback`.
 3. Keep the existing apply-form redirect too.
 
 ### 1.2 Render environment variables
@@ -118,7 +118,7 @@ bjodfuo.github.io/
 
 ## 3. API contract
 
-Base URL: `https://<service>.onrender.com/api/v1`
+Base URL: `https://bjodfuo-github-io.onrender.com/api/v1`
 
 All responses use one envelope:
 
