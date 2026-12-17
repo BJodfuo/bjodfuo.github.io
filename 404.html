@@ -5,10 +5,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="google-site-verification" content="kJriOVomQSQIrqSk2iZINwE-P_TvZl9QMTF5xm8yarc" />
     <title>404 | Page Not Found</title>
+
+    <script>
+        // Adonis dashboard deep links: GitHub Pages only serves real files, so
+        // /adonis/dashboard/economy → /adonis/dashboard/#/economy (hash routing).
+        (function () {
+            var base = '/adonis/dashboard';
+            var path = location.pathname.replace(/\/+$/, '');
+            var lower = path.toLowerCase();
+            if (lower === base || lower.indexOf(base + '/') === 0) {
+                var rest = path.slice(base.length).replace(/^\/+/, '');
+                location.replace(base + '/' + (rest ? '#/' + rest : location.hash));
+            }
+        })();
+    </script>
     
     <link rel="icon" type="image/png" href="/logo.png">
 
-    <link href="css.css" rel="stylesheet">
+    <link href="/css.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
     <style>
         body {
@@ -91,6 +105,6 @@
     </div>
 </div>
 
-<script src="starterscripts.js"></script>
+<script src="/starterscripts.js"></script>
 </body>
 </html>
