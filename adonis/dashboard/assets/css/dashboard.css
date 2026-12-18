@@ -229,3 +229,50 @@ mark { padding: 0 .1em; background: color-mix(in srgb, var(--adn-warning) 45%, t
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* ---------- utilities replacing inline styles (strict CSP: no style attributes) ---------- */
+.adn-w-180 { width: 180px; }
+.adn-max-h-260 { max-height: 260px; }
+.adn-max-h-420 { max-height: 420px; }
+.adn-nav-label { margin: 14px 12px 4px; font-size: .72rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--adn-muted); }
+.btn-close-sm { width: .6em; height: .6em; padding: .25em; }
+
+/* ---------- chat as Adonis / DM history ---------- */
+.adn-chat-log { height: min(62vh, 640px); overflow-y: auto; padding: 8px 0; background: var(--adn-log-bg); border-top: 1px solid var(--adn-border); }
+.adn-msg { display: flex; gap: 10px; padding: 6px 16px; }
+.adn-msg:hover { background: var(--adn-accent-soft); }
+.adn-msg.is-adonis .adn-msg-meta .fw-semibold { color: var(--adn-accent); }
+.adn-msg-avatar { flex: 0 0 36px; width: 36px; height: 36px; border-radius: 50%; background: var(--adn-surface-2); object-fit: cover; }
+.adn-msg-body { min-width: 0; flex: 1; }
+.adn-msg-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: .82rem; }
+.adn-msg-meta time { color: var(--adn-muted); font-size: .75rem; }
+.adn-msg-actions { margin-left: auto; display: flex; gap: 8px; opacity: 0; transition: opacity .15s; }
+.adn-msg:hover .adn-msg-actions, .adn-msg:focus-within .adn-msg-actions { opacity: 1; }
+.adn-msg-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .9rem; }
+.adn-msg-files { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.adn-msg-media img { max-width: min(320px, 100%); max-height: 240px; border-radius: 8px; display: block; }
+.adn-file-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--adn-border); border-radius: 8px; font-size: .8rem; text-decoration: none; background: var(--adn-surface); }
+.adn-file-chip span { color: var(--adn-muted); }
+.adn-embed { margin-top: 6px; padding: 8px 12px; max-width: 520px; border-left: 4px solid var(--adn-border); border-radius: 4px; background: var(--adn-surface); font-size: .85rem; }
+.adn-embed-img { display: block; max-width: 100%; max-height: 240px; margin-top: 6px; border-radius: 6px; }
+.adn-sticker { width: 120px; height: 120px; object-fit: contain; margin-top: 4px; }
+.adn-emoji { width: 1.375em; height: 1.375em; vertical-align: -.3em; object-fit: contain; }
+.adn-mention { padding: 0 2px; border-radius: 3px; background: var(--adn-accent-soft); color: var(--adn-accent); }
+
+/* ---------- composer ---------- */
+.adn-reply-chip { display: flex; align-items: center; gap: 8px; padding: 6px 10px; margin-bottom: 6px; border-radius: 8px; background: var(--adn-accent-soft); font-size: .82rem; min-width: 0; }
+.adn-picker { margin-top: 8px; padding: 8px; border: 1px solid var(--adn-border); border-radius: 10px; background: var(--adn-surface-2); }
+.adn-picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 4px; max-height: 220px; overflow-y: auto; }
+.adn-picker-grid.is-stickers { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
+.adn-pick { border: 0; background: transparent; padding: 4px; border-radius: 6px; line-height: 0; }
+.adn-pick:hover:not(:disabled), .adn-pick:focus-visible { background: var(--adn-accent-soft); }
+.adn-pick:disabled { opacity: .35; cursor: not-allowed; }
+.adn-pick img { width: 28px; height: 28px; object-fit: contain; }
+.adn-picker-grid.is-stickers .adn-pick img { width: 68px; height: 68px; }
+.adn-embed-form { padding: 10px 12px; border: 1px solid var(--adn-border); border-radius: 10px; }
+.adn-embed-form legend { float: none; width: auto; margin-bottom: 4px; }
+.adn-file-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.adn-file-list:empty { display: none; }
+.adn-file-preview { display: flex; align-items: center; gap: 8px; width: 210px; padding: 6px; border: 1px solid var(--adn-border); border-radius: 8px; background: var(--adn-surface); }
+.adn-file-preview img, .adn-file-preview > .bi { flex: 0 0 40px; width: 40px; height: 40px; object-fit: cover; border-radius: 6px; font-size: 1.6rem; text-align: center; }
+.adn-file-preview > div { flex: 1; min-width: 0; }

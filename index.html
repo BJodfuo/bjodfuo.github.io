@@ -1,228 +1,132 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bs-theme="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="google-site-verification" content="rAjLNUedJOkbS6xfvGz6afO2A3SXphmzhEPmwXQ6NUQ" />
-    <title>BJodfuo | About Me</title>
-    
-    <link rel="icon" type="image/png" href="/logo.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <!-- Google Search Console ownership (both properties). Keep these on the home page only. -->
+    <meta name="google-site-verification" content="rAjLNUedJOkbS6xfvGz6afO2A3SXphmzhEPmwXQ6NUQ">
+    <meta name="google-site-verification" content="kJriOVomQSQIrqSk2iZINwE-P_TvZl9QMTF5xm8yarc">
 
-    <link href="css.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <style>
-        body {
-            background-color: #0f111a;
-            color: #f8f9fa;
-            font-family: system-ui, -apple-system, sans-serif;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 2rem 0;
-        }
-        .profile-card {
-            background-color: #161925;
-            border: 1px solid #23283d;
-            border-radius: 16px;
-            max-width: 520px;
-            width: 100%;
-            padding: 2.5rem;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
-        }
-        .avatar {
-            width: 96px;
-            height: 96px;
-            border-radius: 50%;
-            border: 3px solid #7289da;
-            object-fit: cover;
-        }
-        .custom-btn {
-            background-color: #1f2336;
-            border: 1px solid #2d334d;
-            color: #f8f9fa;
-            transition: all 0.2s ease-in-out;
-            text-align: left;
-            display: flex;
-            align-items: center;
-            padding: 0.75rem 1.2rem;
-        }
-        .custom-btn:hover {
-            background-color: #2d334d;
-            border-color: #7289da;
-            color: #ffffff;
-            transform: translateY(-2px);
-        }
-        .custom-btn.kofi-btn:hover {
-            border-color: #29abe0;
-        }
-        .roblox-icon {
-            display: inline-block;
-            width: 20px;
-            height: 20px;
-            background-color: currentColor;
-            mask: url("https://upload.wikimedia.org/wikipedia/commons/3/3a/Roblox_player_icon_black.svg") no-repeat center / contain;
-            -webkit-mask: url("https://upload.wikimedia.org/wikipedia/commons/3/3a/Roblox_player_icon_black.svg") no-repeat center / contain;
-        }
-        .kofi-icon {
-            display: inline-block;
-            width: 20px;
-            height: 20px;
-            flex-shrink: 0;
-        }
-        .icon-btn {
-            color: #4e5569;
-            font-size: 1.3rem;
-            transition: color 0.2s ease-in-out, transform 0.2s ease-in-out;
-            display: inline-block;
-            cursor: pointer;
-        }
-        .icon-btn:hover {
-            transform: translateY(-2px);
-        }
-        .icon-btn.discord:hover {
-            color: #5865F2;
-        }
-        .icon-btn.youtube:hover {
-            color: #FF0000;
-        }
-        .icon-btn.email:hover {
-            color: #ffffff;
-        }
-        .accordion-item {
-            background-color: #1f2336;
-            border: 1px solid #2d334d;
-        }
-        .accordion-button {
-            background-color: #1f2336;
-            color: #f8f9fa;
-            box-shadow: none !important;
-        }
-        .accordion-button::after {
-            filter: invert(1) grayscale(1) brightness(2);
-        }
-        .accordion-button:not(.collapsed) {
-            background-color: #23283d;
-            color: #7289da;
-        }
-        .accordion-button:not(.collapsed)::after {
-            filter: invert(1) grayscale(1) brightness(2);
-        }
-        .accordion-body {
-            background-color: #161925;
-            color: #ced4da;
-        }
-        .custom-quote {
-            border-left: 3px solid #7289da;
-            padding-left: 1rem;
-            background-color: #1d2133;
-            border-radius: 0 8px 8px 0;
-        }
-        .footer-copyright {
-            color: #4e5569;
-            font-size: 0.8rem;
-        }
-    </style>
+    <title>BJodfuo · Roblox developer &amp; programmer</title>
+    <meta name="description" content="BJodfuo is a Roblox developer and programmer. Roblox projects, the Adonis Discord bot, community guidelines and contact links.">
+    <link rel="canonical" href="https://bjodfuo.github.io/">
+    <meta property="og:type" content="profile">
+    <meta property="og:site_name" content="BJodfuo">
+    <meta property="og:title" content="BJodfuo · Roblox developer &amp; programmer">
+    <meta property="og:description" content="Roblox projects, the Adonis Discord bot and community links.">
+    <meta property="og:url" content="https://bjodfuo.github.io/">
+    <meta property="og:image" content="https://bjodfuo.github.io/assets/img/bjodfuo-og-600.jpg">
+    <meta name="twitter:card" content="summary">
+    <meta name="theme-color" content="#0f111a">
+
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
+    <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+    <link rel="stylesheet" href="/assets/vendor/bootstrap-5.3.9/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/assets/vendor/bootstrap-icons-1.13.2/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/assets/css/site.css">
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "BJodfuo",
+        "url": "https://bjodfuo.github.io/",
+        "image": "https://bjodfuo.github.io/assets/img/bjodfuo-avatar-192.png",
+        "jobTitle": "Roblox developer and programmer",
+        "sameAs": ["https://www.youtube.com/@BJodfuo", "https://ko-fi.com/bjodfuo"]
+    }
+    </script>
 </head>
 <body>
+<a class="skip-link visually-hidden-focusable" href="#main">Skip to content</a>
 
-<div class="container d-flex flex-column align-items-center justify-content-center" style="max-width: 520px; width: 90%;">
-    <div class="profile-card mb-3">
-        
-        <div class="d-flex align-items-center gap-4 mb-4">
-            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQtZCExjBQrkPCVvQx_Gzt2pxLUvlCimd2CRQ&s" alt="Avatar" class="avatar flex-shrink-0">
-            <div class="text-start">
-                <h2 class="fw-bold mb-0">BJodfuo</h2>
-                <p class="small text-secondary mb-0">@bjodfuo</p>
-                <p class="small text-secondary mb-1">Roblox Developer & Programmer</p>
-                
-                <div class="d-flex gap-3">
-                    <a href="https://discord.gg/D3WfTrus5k" target="_blank" class="icon-btn discord" title="Discord Server">
-                        <i class="bi bi-discord"></i>
-                    </a>
-                    <a href="https://www.youtube.com/@BJodfuo" target="_blank" class="icon-btn youtube" title="YouTube Channel">
-                        <i class="bi bi-youtube"></i>
-                    </a>
-                    <span class="icon-btn email" id="emailBtn" title="Copy Email">
-                        <i class="bi bi-envelope-fill"></i>
-                    </span>
+<header class="site-header">
+    <nav class="navbar navbar-expand-sm container" aria-label="Site">
+        <a class="navbar-brand" href="/"><img src="/assets/img/bjodfuo-avatar-192.png" width="28" height="28" alt="">BJodfuo</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#site-nav" aria-controls="site-nav" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+        <div class="collapse navbar-collapse" id="site-nav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="/roblox-projects">Projects</a></li>
+                <li class="nav-item"><a class="nav-link" href="/adonis/">Adonis</a></li>
+                <li class="nav-item"><a class="nav-link" href="/guidelines">Guidelines</a></li>
+            </ul>
+        </div>
+    </nav>
+</header>
+
+<main id="main" class="site-main">
+    <div class="container narrow">
+        <article class="site-card" aria-labelledby="profile-name">
+            <div class="d-flex align-items-center gap-4 mb-4">
+                <img src="/assets/img/bjodfuo-avatar-192.png" width="96" height="96" alt="BJodfuo logo" class="avatar">
+                <div>
+                    <h1 id="profile-name" class="h3 fw-bold mb-0">BJodfuo</h1>
+                    <p class="small text-body-secondary mb-0">@bjodfuo</p>
+                    <p class="small text-body-secondary mb-1">Roblox developer &amp; programmer</p>
+                    <ul class="list-inline mb-0" aria-label="Contact">
+                        <li class="list-inline-item m-0"><a href="https://discord.gg/D3WfTrus5k" class="icon-link is-discord" rel="noopener noreferrer" target="_blank" aria-label="Discord server" title="Discord server"><i class="bi bi-discord" aria-hidden="true"></i></a></li>
+                        <li class="list-inline-item m-0"><a href="https://www.youtube.com/@BJodfuo" class="icon-link is-youtube" rel="me noopener noreferrer" target="_blank" aria-label="YouTube channel" title="YouTube channel"><i class="bi bi-youtube" aria-hidden="true"></i></a></li>
+                        <li class="list-inline-item m-0"><a href="mailto:bjodfuo@gmail.com" class="icon-link is-email" aria-label="Email bjodfuo@gmail.com" title="Email"><i class="bi bi-envelope-fill" aria-hidden="true"></i></a></li>
+                        <li class="list-inline-item m-0"><button type="button" class="icon-link is-email" data-copy="bjodfuo@gmail.com" aria-controls="copy-status" aria-label="Copy email address" title="Copy email address" hidden><i class="bi bi-clipboard" aria-hidden="true"></i></button></li>
+                    </ul>
+                    <div id="copy-status" class="copy-status" role="status" aria-live="polite"></div>
                 </div>
             </div>
-        </div>
 
-        <div class="custom-quote p-3 text-start mb-4">
-            <p class="mb-0 text-light small font-monospace">"Don't stop, keep going."</p>
-        </div>
+            <blockquote class="quote mb-4">
+                <p class="mb-0 small font-monospace">“Don’t stop, keep going.”</p>
+            </blockquote>
 
-        <div class="d-grid gap-2 mb-4">
-            <a href="https://bjodfuo.github.io/roblox-projects" target="_blank" class="btn custom-btn rounded-3">
-                <span class="roblox-icon me-3"></span> My Roblox Projects
-            </a>
-            <a href="https://bjodfuo.github.io/contributions" target="_blank" class="btn custom-btn rounded-3">
-                <i class="bi bi-box me-3 fs-5"></i> My Contributions
-            </a>
-            <a href="https://ko-fi.com/bjodfuo" target="_blank" rel="noopener noreferrer" class="btn custom-btn kofi-btn rounded-3">
-                <svg class="kofi-icon me-3" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M23.881 8.948c-.773-4.085-4.859-4.593-4.859-4.593H.723c-.604 0-.679.798-.679.798s-.082 7.324-.022 11.822c.164 2.424 2.586 2.672 2.586 2.672s8.267-.023 11.966-.049c2.438-.426 2.683-2.566 2.658-3.734 4.352.24 7.422-2.831 6.649-6.916zm-11.062 3.511c-1.246 1.453-4.011 3.976-4.011 3.976s-.121.119-.31.023c-.076-.057-.108-.09-.108-.09-.443-.441-3.368-3.049-4.034-3.954-.709-.965-1.041-2.7-.091-3.71.951-1.01 3.005-1.086 4.363.407 0 0 1.565-1.782 3.468-.963 1.904.82 1.832 3.011.723 4.311zm6.173.478c-.928.116-1.682.028-1.682.028V7.284h1.77s1.971.551 1.971 2.638c0 1.913-.985 2.667-2.059 3.015z"/>
-                </svg>
-                Support me on Ko-fi
-            </a>
-        </div>
+            <nav class="d-grid gap-2 mb-4" aria-label="Links">
+                <a href="/roblox-projects" class="link-tile"><i class="bi bi-controller" aria-hidden="true"></i><span>My Roblox projects</span></a>
+                <a href="/adonis/" class="link-tile"><i class="bi bi-robot" aria-hidden="true"></i><span>Adonis, my Discord bot</span></a>
+                <a href="/guidelines" class="link-tile"><i class="bi bi-shield-check" aria-hidden="true"></i><span>Community guidelines</span></a>
+                <a href="https://ko-fi.com/bjodfuo" class="link-tile is-kofi" rel="noopener noreferrer" target="_blank"><i class="bi bi-cup-hot" aria-hidden="true"></i><span>Support me on Ko-fi</span></a>
+            </nav>
 
-        <div class="accordion accordion-flush rounded-3 overflow-hidden mb-4" id="aboutAccordion">
-            <div class="accordion-item">
-                <h2 class="accordion-header">
-                    <button class="accordion-button collapsed font-monospace small" type="button" data-bs-toggle="collapse" data-bs-target="#panelSpecs">
-                        <i class="bi bi-cpu me-2"></i> DEV STACK & SPECS
-                    </button>
-                </h2>
-                <div id="panelSpecs" class="accordion-collapse collapse" data-bs-parent="#aboutAccordion">
-                    <div class="accordion-body text-start small">
-                        <strong>Languages:</strong> Luau, Python, HTML/CSS<br>
-                        <strong>Tools:</strong> Blender, VS Code<br>
-                        <strong>OS:</strong> Windows 11
+            <div class="accordion accordion-flush site-accordion rounded-3 overflow-hidden mb-4" id="about">
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed font-monospace small" type="button" data-bs-toggle="collapse" data-bs-target="#about-specs" aria-expanded="false" aria-controls="about-specs">
+                            <i class="bi bi-cpu me-2" aria-hidden="true"></i>DEV STACK &amp; SPECS
+                        </button>
+                    </h2>
+                    <div id="about-specs" class="accordion-collapse collapse" data-bs-parent="#about">
+                        <div class="accordion-body small">
+                            <dl class="row mb-0">
+                                <dt class="col-4">Languages</dt><dd class="col-8">Luau, Python, HTML/CSS</dd>
+                                <dt class="col-4">Tools</dt><dd class="col-8">Blender, VS Code</dd>
+                                <dt class="col-4">OS</dt><dd class="col-8 mb-0">Windows 11</dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed font-monospace small" type="button" data-bs-toggle="collapse" data-bs-target="#about-games" aria-expanded="false" aria-controls="about-games">
+                            <i class="bi bi-joystick me-2" aria-hidden="true"></i>CURRENTLY PLAYING
+                        </button>
+                    </h2>
+                    <div id="about-games" class="accordion-collapse collapse" data-bs-parent="#about">
+                        <div class="accordion-body small">Active on Counter-Strike 2 and Roblox, exploring game mechanics and systems.</div>
                     </div>
                 </div>
             </div>
-            
-            <div class="accordion-item">
-                <h2 class="accordion-header">
-                    <button class="accordion-button collapsed font-monospace small" type="button" data-bs-toggle="collapse" data-bs-target="#panelGames">
-                        <i class="bi bi-controller me-2"></i> CURRENTLY PLAYING
-                    </button>
-                </h2>
-                <div id="panelGames" class="accordion-collapse collapse" data-bs-parent="#aboutAccordion">
-                    <div class="accordion-body text-start small">
-                        Active on Counter-Strike 2 and Roblox, exploring game mechanics and systems.
-                    </div>
-                </div>
-            </div>
-        </div>
-        
-        <p class="small text-secondary text-center mb-0">Feel free to reach out if you have any questions or would like to collaborate!</p>
-    </div>
-    
-    <div class="text-center footer-copyright">
-        © 2026 BJodfuo. All rights reserved.
-    </div>
-</div>
 
-<script src="starterscripts.js"></script>
-<script>
-    document.getElementById('emailBtn').addEventListener('click', function() {
-        navigator.clipboard.writeText('bjodfuo@gmail.com').then(() => {
-            const originalTitle = this.getAttribute('title');
-            this.setAttribute('title', 'Copied!');
-            
-            alert('Email address copied to clipboard!');
-            
-            setTimeout(() => {
-                this.setAttribute('title', originalTitle);
-            }, 2000);
-        }).catch(err => {
-            console.error('Could not copy email: ', err);
-        });
-    });
-</script>
+            <p class="small text-body-secondary text-center mb-0">Feel free to reach out if you have any questions or would like to collaborate!</p>
+        </article>
+    </div>
+</main>
+
+<footer class="site-footer">
+    <div class="container d-flex flex-wrap gap-2 justify-content-between">
+        <span>© 2026 BJodfuo</span>
+        <nav aria-label="Footer"><a href="/adonis/privacypolicy">Adonis privacy</a> · <a href="/adonis/termsofservice">Adonis terms</a></nav>
+    </div>
+</footer>
+
+<script src="/assets/vendor/bootstrap-5.3.9/js/bootstrap.bundle.min.js"></script>
+<script src="/assets/js/site.js"></script>
 </body>
 </html>

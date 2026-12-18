@@ -31,7 +31,7 @@ export default {
                                 <span class="mx-1 text-body-secondary">·</span>
                                 <button class="btn btn-link btn-sm p-0" id="ex-none" type="button">None</button>
                             </div>
-                            <div id="ex-guilds" class="border rounded-3 p-2 mb-3 overflow-auto" style="max-height:260px">${spinner()}</div>
+                            <div id="ex-guilds" class="border rounded-3 p-2 mb-3 overflow-auto adn-max-h-260">${spinner()}</div>
                             <button class="btn btn-adn w-100" id="ex-go" data-busy-text="Exporting…"><i class="bi bi-download me-1"></i>Download backup</button>
                         </div>
                     </div>

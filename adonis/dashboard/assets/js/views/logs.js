@@ -65,7 +65,8 @@ export default {
             if (l.sep) return `<div class="adn-log-sep">— ${esc(l.sep)} —</div>`;
             const msg = highlight(l.msg, q());
             const t = new Date(l.ts).toLocaleTimeString(undefined, { hour12: false });
-            return `<div class="adn-log-line ${l.level}"><span class="t">${t}</span><span class="l">${l.level}</span><span class="m">${msg}</span></div>`;
+            const lvl = esc(l.level || '');
+            return `<div class="adn-log-line ${lvl}"><span class="t">${esc(t)}</span><span class="l">${lvl}</span><span class="m">${msg}</span></div>`;
         }
 
         function redraw() {

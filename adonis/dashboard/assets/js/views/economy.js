@@ -145,7 +145,7 @@ async function loadProfile(el, userId, onChange, fresh = false) {
         <div class="adn-card">
             <div class="adn-card-head"><h2>Recent transactions</h2>
                 <div class="adn-search ms-auto"><i class="bi bi-search"></i><input type="search" class="form-control form-control-sm" id="tx-filter" placeholder="Filter" aria-label="Filter transactions"></div></div>
-            <div class="table-responsive" style="max-height:420px"><table class="table table-sm adn-table">
+            <div class="table-responsive adn-max-h-420"><table class="table table-sm adn-table">
                 <thead><tr><th>When</th><th>Type</th><th class="num">Amount</th><th>Note</th></tr></thead>
                 <tbody id="tx-body">${p.transactions.map(t => html`<tr>
                     <td class="small text-nowrap" title="${fmtDate(t.at)}">${timeAgo(t.at)}</td>

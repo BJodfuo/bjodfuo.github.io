@@ -1,7 +1,9 @@
 // ============================================================
-// SERVER DETAIL — settings, role shop, moderation, raw JSON
+// SERVER DETAIL — settings, chat as Adonis, role shop, moderation, audit, raw JSON
 // ============================================================
-// Route: #/guilds/<id>/<settings|shop|moderation|json>
+// Route: #/guilds/<id>/<settings|chat|shop|moderation|audit|json>
+// Reachable by Guild Administrators of this server and by bot admins.
+// The API re-checks that on every request; this page only reflects it.
 // Only changed fields are sent (PATCH diff), so each save is a small,
 // targeted Firebase write on the backend.
 // ============================================================
@@ -12,10 +14,18 @@ import {
     spinner, emptyState, errorState, bindTableFilter, downloadJson, stamp
 } from '../ui.js';
 import { guildIcon } from './guilds.js';
+import { mountChat } from './chat.js';
+import { mountAudit } from './audit.js';
 
-const TABS = [['settings', 'gear', 'Settings'], ['shop', 'bag', 'Role shop'], ['moderation', 'shield-check', 'Moderation'], ['json', 'braces', 'Raw JSON']];
-const EDITABLE_KEYS = ['aiAutoReply', 'autoReviewInstructions', 'autoReviewLogChannel', 'aiModerationLogChannel', 'applicationQuestions', 'counting', 'oneWordStory'];
-const MAX_INSTRUCTIONS = 1024;
+const TABS = [['settings', 'gear', 'Settings'], ['chat', 'chat-dots', 'Chat as Adonis'], ['shop', 'bag', 'Role shop'], ['moderation', 'shield-check', 'Moderation'], ['audit', 'journal-text', 'Audit log'], ['json', 'braces', 'Raw JSON']];
+const EDITABLE_KEYS = ['aiAutoReply', 'aiModerationLogChannel', 'tone', 'expressions', 'announcements', 'confession', 'counting', 'oneWordStory'];
+const MAX_CUSTOM_TONE = 500;
+const TONES = [
+    ['default', 'Default', 'Adonis’ normal confident, witty personality.'],
+    ['respect', 'Respectful', 'Polite and warm; no roasting, even when provoked.'],
+    ['disrespect', 'Cheeky banter', 'Sarcastic trash talk and roasts of takes. Never slurs, threats or attacks on who people are.'],
+    ['custom', 'Custom', 'Describe the style yourself (500 characters). Safety rules still apply.']
+];
 
 // Short-lived per-guild cache so switching tabs doesn't refetch.
 const memo = new Map(); // guildId -> { detail, config, at }
@@ -35,10 +45,11 @@ const updateMemoConfig = (guildId, config) => { const e = memo.get(guildId); if 
 function editableConfig(c) {
     return {
         aiAutoReply: c.aiAutoReply,
-        autoReviewInstructions: c.autoReviewInstructions,
-        autoReviewLogChannel: c.autoReviewLogChannel,
         aiModerationLogChannel: c.aiModerationLogChannel,
-        applicationQuestions: c.applicationQuestions,
+        tone: { profile: c.tone.profile, custom: c.tone.custom },
+        expressions: { ...c.expressions },
+        announcements: { channelId: c.announcements.channelId },
+        confession: { confessionChannel: c.confession.confessionChannel, confessionLogChannel: c.confession.confessionLogChannel, allowAttachments: c.confession.allowAttachments },
         counting: c.counting ? { channelId: c.counting.channelId, allowMath: c.counting.allowMath } : null,
         oneWordStory: c.oneWordStory ? { channelId: c.oneWordStory.channelId } : null
     };
@@ -52,7 +63,7 @@ function channelOptions(channels, selected) {
         groups.get(key).push(c);
     }
     const known = channels.some(c => c.id === selected);
-    const opt = (c) => html`<option value="${c.id}" ${c.id === selected ? raw('selected') : ''}>#${c.name}${c.botCanSend ? '' : ' (bot can’t send)'}</option>`;
+    const opt = (c) => html`<option value="${c.id}" ${c.id === selected ? raw('selected') : ''}>#${c.name}${c.botCanSend ? '' : ' (Adonis can’t send)'}</option>`;
     return html`<option value="">— None —</option>
         ${selected && !known ? html`<option value="${selected}" selected>Unknown / deleted channel (${selected})</option>` : ''}
         ${[...groups].map(([cat, list]) => (cat ? html`<optgroup label="${cat}">${list.map(opt)}</optgroup>` : list.map(opt)))}`;
@@ -124,38 +135,73 @@ export default {
 async function mountSettings(el, guildId, { detail, config }) {
     let cfg = config;
     const ch = detail.channels;
+    const postable = ch.filter(c => c.type !== 'forum');
 
     const draw = () => render(el, html`
         <form id="st-form" novalidate>
         <div class="row g-3">
             <div class="col-xl-6">
-                <div class="adn-card h-100">
-                    <div class="adn-card-head"><h2><i class="bi bi-stars me-1"></i>AI chat</h2></div>
+                <section class="adn-card h-100" aria-labelledby="st-ai-h">
+                    <div class="adn-card-head"><h2 id="st-ai-h"><i class="bi bi-stars me-1"></i>AI chat</h2></div>
                     <div class="adn-card-body">
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <div><div class="fw-semibold">AI auto-reply</div><div class="small text-body-secondary">Reply when mentioned or replied to in this server.</div></div>
                             <div class="form-check form-switch fs-5 mb-0"><input class="form-check-input" type="checkbox" role="switch" name="aiAutoReply" aria-label="AI auto-reply" ${cfg.aiAutoReply ? raw('checked') : ''}></div>
                         </div>
-                        <label class="form-label small" for="st-modlog">AI moderation log channel</label>
+                        <label class="form-label small" for="st-modlog">Moderation log channel</label>
                         <select class="form-select form-select-sm" id="st-modlog" name="aiModerationLogChannel">${channelOptions(ch, cfg.aiModerationLogChannel)}</select>
-                        <div class="form-text">Automated moderation and dashboard moderation actions are logged here.</div>
+                        <div class="form-text">AI moderation and dashboard moderation actions are logged here.</div>
                     </div>
-                </div>
+                </section>
             </div>
             <div class="col-xl-6">
-                <div class="adn-card h-100">
-                    <div class="adn-card-head"><h2><i class="bi bi-ui-checks me-1"></i>Application auto-review</h2></div>
+                <section class="adn-card h-100" aria-labelledby="st-tone-h">
+                    <div class="adn-card-head"><h2 id="st-tone-h"><i class="bi bi-chat-quote me-1"></i>Tone in this server</h2></div>
                     <div class="adn-card-body">
-                        <label class="form-label small" for="st-revlog">Review log channel</label>
-                        <select class="form-select form-select-sm mb-3" id="st-revlog" name="autoReviewLogChannel">${channelOptions(ch, cfg.autoReviewLogChannel)}</select>
-                        <label class="form-label small d-flex" for="st-instr">AI review instructions <span class="ms-auto text-body-secondary" id="st-instr-count"></span></label>
-                        <textarea class="form-control form-control-sm" id="st-instr" name="autoReviewInstructions" rows="5" maxlength="${MAX_INSTRUCTIONS}" placeholder="e.g. Accept applicants 13+ who wrote at least two sentences…">${cfg.autoReviewInstructions}</textarea>
+                        <fieldset>
+                            <legend class="visually-hidden">Tone profile</legend>
+                            ${TONES.map(([id, label, help]) => html`<div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" name="tone.profile" id="st-tone-${id}" value="${id}" ${cfg.tone.profile === id ? raw('checked') : ''}>
+                                <label class="form-check-label" for="st-tone-${id}"><span class="fw-semibold">${label}</span><span class="d-block small text-body-secondary">${help}</span></label>
+                            </div>`)}
+                        </fieldset>
+                        <div id="st-custom-wrap" ${cfg.tone.profile === 'custom' ? '' : raw('hidden')}>
+                            <label class="form-label small d-flex" for="st-custom">Custom tone <span class="ms-auto text-body-secondary" id="st-custom-count"></span></label>
+                            <textarea class="form-control form-control-sm" id="st-custom" name="tone.custom" rows="3" maxlength="${MAX_CUSTOM_TONE}" placeholder="e.g. Speak like a laid-back surfer, keep it short and friendly.">${cfg.tone.custom}</textarea>
+                        </div>
+                        <div class="form-text"><i class="bi bi-shield-lock me-1"></i>Applies only to replies in this server. Direct messages always use Adonis’ default tone.</div>
                     </div>
-                </div>
+                </section>
             </div>
             <div class="col-xl-6">
-                <div class="adn-card h-100">
-                    <div class="adn-card-head"><h2><i class="bi bi-123 me-1"></i>Community games</h2></div>
+                <section class="adn-card h-100" aria-labelledby="st-expr-h">
+                    <div class="adn-card-head"><h2 id="st-expr-h"><i class="bi bi-emoji-smile me-1"></i>Emojis &amp; stickers</h2></div>
+                    <div class="adn-card-body">
+                        <div class="form-check form-switch mb-2">
+                            <input class="form-check-input" type="checkbox" role="switch" id="st-ext-emoji" name="expressions.allowExternalEmojis" ${cfg.expressions.allowExternalEmojis ? raw('checked') : ''}>
+                            <label class="form-check-label" for="st-ext-emoji">Allow external emojis<span class="d-block small text-body-secondary">Let Adonis use custom emojis from other servers here (AI replies, reactions and Chat as Adonis).</span></label>
+                        </div>
+                        <div class="form-check form-switch mb-2">
+                            <input class="form-check-input" type="checkbox" role="switch" id="st-ext-sticker" name="expressions.allowExternalStickers" ${cfg.expressions.allowExternalStickers ? raw('checked') : ''}>
+                            <label class="form-check-label" for="st-ext-sticker">Allow external stickers<span class="d-block small text-body-secondary">Let Adonis post stickers from other servers here.</span></label>
+                        </div>
+                        <div class="form-text">Adonis also needs the <em>Use External Emojis</em> / <em>Use External Stickers</em> permission in the channel. When it is missing, external emojis are shown as <code>:name:</code> and stickers are sent as images.</div>
+                    </div>
+                </section>
+            </div>
+            <div class="col-xl-6">
+                <section class="adn-card h-100" aria-labelledby="st-ann-h">
+                    <div class="adn-card-head"><h2 id="st-ann-h"><i class="bi bi-megaphone me-1"></i>Adonis announcements</h2></div>
+                    <div class="adn-card-body">
+                        <label class="form-label small" for="st-ann">Announcements channel</label>
+                        <select class="form-select form-select-sm" id="st-ann" name="announcements.channelId">${channelOptions(postable, cfg.announcements.channelId)}</select>
+                        <div class="form-text">Opt in to occasional updates from the Adonis team. Leave as “None” and this server never receives them.</div>
+                    </div>
+                </section>
+            </div>
+            <div class="col-xl-6">
+                <section class="adn-card h-100" aria-labelledby="st-games-h">
+                    <div class="adn-card-head"><h2 id="st-games-h"><i class="bi bi-123 me-1"></i>Community games</h2></div>
                     <div class="adn-card-body">
                         <label class="form-label small" for="st-count">Counting channel</label>
                         <select class="form-select form-select-sm" id="st-count" name="counting.channelId">${channelOptions(ch, cfg.counting?.channelId || '')}</select>
@@ -166,17 +212,27 @@ async function mountSettings(el, guildId, { detail, config }) {
                         <label class="form-label small" for="st-story">One-word story channel</label>
                         <select class="form-select form-select-sm" id="st-story" name="oneWordStory.channelId">${channelOptions(ch, cfg.oneWordStory?.channelId || '')}</select>
                     </div>
-                </div>
+                </section>
             </div>
             <div class="col-xl-6">
-                <div class="adn-card h-100">
-                    <div class="adn-card-head"><h2><i class="bi bi-incognito me-1"></i>Confessions</h2><span class="small text-body-secondary ms-auto">Channels are set with /initconfession</span></div>
+                <section class="adn-card h-100" aria-labelledby="st-conf-h">
+                    <div class="adn-card-head"><h2 id="st-conf-h"><i class="bi bi-incognito me-1"></i>Confessions</h2><span class="small text-body-secondary ms-auto">${fmtNum(cfg.confession.counter)} posted</span></div>
                     <div class="adn-card-body">
-                        <dl class="row small mb-3">
-                            <dt class="col-5 fw-normal text-body-secondary">Confession channel</dt><dd class="col-7">${channelName(ch, cfg.confession.confessionChannel)}</dd>
-                            <dt class="col-5 fw-normal text-body-secondary">Staff log channel</dt><dd class="col-7">${channelName(ch, cfg.confession.confessionLogChannel)}</dd>
-                            <dt class="col-5 fw-normal text-body-secondary">Confessions posted</dt><dd class="col-7">${fmtNum(cfg.confession.counter)}</dd>
-                        </dl>
+                        <div class="row g-2 mb-2">
+                            <div class="col-sm-6">
+                                <label class="form-label small" for="st-conf-ch">Confession channel</label>
+                                <select class="form-select form-select-sm" id="st-conf-ch" name="confession.confessionChannel">${channelOptions(postable, cfg.confession.confessionChannel)}</select>
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label small" for="st-conf-log">Staff log channel</label>
+                                <select class="form-select form-select-sm" id="st-conf-log" name="confession.confessionLogChannel">${channelOptions(postable, cfg.confession.confessionLogChannel)}</select>
+                            </div>
+                        </div>
+                        <div class="form-check form-switch mb-1">
+                            <input class="form-check-input" type="checkbox" role="switch" id="st-conf-att" name="confession.allowAttachments" ${cfg.confession.allowAttachments ? raw('checked') : ''}>
+                            <label class="form-check-label small" for="st-conf-att">Allow images &amp; files in confessions and replies</label>
+                        </div>
+                        <div class="form-text mb-3">Run <code>/initconfession</code> once to post the confession button panel. Changing the channel here moves where new confessions go.</div>
                         <div class="fw-semibold small mb-2">Banned from confessing (${cfg.confession.bannedUsers.length})</div>
                         <div class="table-responsive mb-2"><table class="table table-sm adn-table"><tbody>
                             ${cfg.confession.bannedUsers.length ? cfg.confession.bannedUsers.map(b => html`<tr>
@@ -190,17 +246,7 @@ async function mountSettings(el, guildId, { detail, config }) {
                             <button type="button" class="btn btn-outline-danger" id="cf-ban" data-busy-text="…">Ban</button>
                         </div>
                     </div>
-                </div>
-            </div>
-            <div class="col-12">
-                <div class="adn-card">
-                    <div class="adn-card-head"><h2><i class="bi bi-list-ol me-1"></i>Application questions</h2>
-                        <span class="small text-body-secondary ms-auto">JSON array · fields: id, label, type (text|textarea), required, placeholder</span></div>
-                    <div class="adn-card-body">
-                        <textarea class="form-control adn-editor" id="st-questions" spellcheck="false" rows="12" aria-label="Application questions JSON">${JSON.stringify(cfg.applicationQuestions, null, 2)}</textarea>
-                        <div class="invalid-feedback d-block" id="st-questions-err"></div>
-                    </div>
-                </div>
+                </section>
             </div>
         </div>
         <div class="adn-card mt-3 p-3 d-flex align-items-center gap-2 position-sticky bottom-0 shadow" id="st-savebar" hidden>
@@ -210,21 +256,37 @@ async function mountSettings(el, guildId, { detail, config }) {
         </div>
         </form>`);
 
-    function channelName(list, id) {
-        if (!id) return html`<span class="text-body-secondary">Not set</span>`;
-        const c = list.find(x => x.id === id);
-        return c ? `#${c.name}` : html`<span class="adn-id">${id}</span>`;
-    }
-
-    /** Current form → PATCH body containing only what changed. Throws on invalid questions JSON. */
+    /** Current form → PATCH body containing only what changed. */
     function diff() {
         const f = $('#st-form', el);
         const patch = {};
         const v = (name) => f.elements[name];
         if (v('aiAutoReply').checked !== cfg.aiAutoReply) patch.aiAutoReply = v('aiAutoReply').checked;
-        for (const k of ['aiModerationLogChannel', 'autoReviewLogChannel', 'autoReviewInstructions']) {
-            if (v(k).value !== (cfg[k] || '')) patch[k] = v(k).value;
+        if (v('aiModerationLogChannel').value !== (cfg.aiModerationLogChannel || '')) patch.aiModerationLogChannel = v('aiModerationLogChannel').value;
+
+        const profile = f.querySelector('input[name="tone.profile"]:checked')?.value || 'default';
+        const custom = v('tone.custom').value;
+        const tone = {};
+        if (profile !== cfg.tone.profile) tone.profile = profile;
+        if (custom.trim() !== (cfg.tone.custom || '').trim()) tone.custom = custom;
+        if (profile === 'custom' && !custom.trim()) throw new Error('Describe the custom tone, or pick another option.');
+        if (Object.keys(tone).length) patch.tone = tone;
+
+        const expressions = {};
+        for (const k of ['allowExternalEmojis', 'allowExternalStickers']) {
+            if (v(`expressions.${k}`).checked !== cfg.expressions[k]) expressions[k] = v(`expressions.${k}`).checked;
         }
+        if (Object.keys(expressions).length) patch.expressions = expressions;
+
+        if (v('announcements.channelId').value !== (cfg.announcements.channelId || '')) patch.announcements = { channelId: v('announcements.channelId').value };
+
+        const confession = {};
+        for (const k of ['confessionChannel', 'confessionLogChannel']) {
+            if (v(`confession.${k}`).value !== (cfg.confession[k] || '')) confession[k] = v(`confession.${k}`).value;
+        }
+        if (v('confession.allowAttachments').checked !== cfg.confession.allowAttachments) confession.allowAttachments = v('confession.allowAttachments').checked;
+        if (Object.keys(confession).length) patch.confession = confession;
+
         const countCh = v('counting.channelId').value, math = v('counting.allowMath').checked;
         const counting = {};
         if (countCh !== (cfg.counting?.channelId || '')) counting.channelId = countCh;
@@ -232,23 +294,16 @@ async function mountSettings(el, guildId, { detail, config }) {
         if (Object.keys(counting).length) patch.counting = counting;
         const storyCh = v('oneWordStory.channelId').value;
         if (storyCh !== (cfg.oneWordStory?.channelId || '')) patch.oneWordStory = { channelId: storyCh };
-
-        const qText = $('#st-questions', el).value;
-        let questions;
-        try { questions = JSON.parse(qText); } catch (e) { throw new Error(`Application questions: ${e.message}`); }
-        if (JSON.stringify(questions) !== JSON.stringify(cfg.applicationQuestions)) patch.applicationQuestions = questions;
         return patch;
     }
 
     function refreshDirty() {
         let dirty = false;
-        let qErr = '';
-        try { dirty = Object.keys(diff()).length > 0; } catch (e) { dirty = true; qErr = e.message; }
+        try { dirty = Object.keys(diff()).length > 0; } catch { dirty = true; }
         $('#st-savebar', el).hidden = !dirty;
-        $('#st-questions-err', el).textContent = qErr;
-        $('#st-questions', el).classList.toggle('is-invalid', Boolean(qErr));
-        const n = $('#st-instr', el).value.length;
-        $('#st-instr-count', el).textContent = `${n}/${MAX_INSTRUCTIONS}`;
+        const profile = $('#st-form', el).querySelector('input[name="tone.profile"]:checked')?.value;
+        $('#st-custom-wrap', el).hidden = profile !== 'custom';
+        $('#st-custom-count', el).textContent = `${$('#st-custom', el).value.length}/${MAX_CUSTOM_TONE}`;
         return dirty;
     }
 
@@ -301,12 +356,15 @@ async function mountSettings(el, guildId, { detail, config }) {
     /** Confession ban changes are saved instantly; keep any pending form edits across the redraw. */
     function redrawKeepingEdits() {
         const f = $('#st-form', el);
-        const saved = Object.fromEntries([...f.elements].filter(x => x.name).map(x => [x.name, x.type === 'checkbox' ? x.checked : x.value]));
-        const questions = $('#st-questions', el).value;
+        const saved = [...f.elements].filter(x => x.name).map(x => [x.name, x.type, x.value, x.checked]);
         draw();
         const f2 = $('#st-form', el);
-        for (const [k, val] of Object.entries(saved)) { const x = f2.elements[k]; if (x) { if (x.type === 'checkbox') x.checked = val; else x.value = val; } }
-        $('#st-questions', el).value = questions;
+        for (const [name, type, value, checked] of saved) {
+            if (type === 'radio') { const r = f2.querySelector(`input[name="${name}"][value="${value}"]`); if (r) r.checked = checked; continue; }
+            const x = f2.elements[name];
+            if (!x) continue;
+            if (type === 'checkbox') x.checked = checked; else x.value = value;
+        }
         wire();
     }
 
@@ -334,10 +392,10 @@ async function mountShop(el, guildId, { detail }) {
                         <div class="table-responsive"><table class="table adn-table">
                             <thead><tr><th>Role</th><th class="num">Price (aura)</th><th></th></tr></thead>
                             <tbody id="sh-body">${shop.map(s => html`<tr data-role="${s.roleId}">
-                                <td><span class="adn-role-dot" style="background:${s.color}"></span>${s.name}
+                                <td><span class="adn-role-dot" data-role-color="${s.color}"></span>${s.name}
                                     ${!s.exists ? html` <span class="adn-badge is-bad">deleted</span>` : !s.assignableByBot ? html` <span class="adn-badge is-warn" title="This role is above the bot's highest role, so purchases will fail.">bot can’t assign</span>` : ''}
                                     <div class="adn-id">${s.roleId}</div></td>
-                                <td class="num" style="width:180px"><input type="number" class="form-control form-control-sm text-end" min="0" step="1" value="${s.price}" aria-label="Price for ${s.name}" data-price></td>
+                                <td class="num adn-w-180"><input type="number" class="form-control form-control-sm text-end" min="0" step="1" value="${s.price}" aria-label="Price for ${s.name}" data-price></td>
                                 <td class="text-end text-nowrap">
                                     <button class="btn btn-sm btn-outline-secondary" data-save data-busy-text="…" title="Save price"><i class="bi bi-check2"></i></button>
                                     <button class="btn btn-sm btn-outline-danger" data-remove title="Remove from shop"><i class="bi bi-trash"></i></button>
@@ -364,6 +422,8 @@ async function mountShop(el, guildId, { detail }) {
                 </div>
             </div>`);
 
+        // Role colours via CSSOM: the dashboard CSP allows no inline style attributes.
+        $$('[data-role-color]', el).forEach(d => { if (/^#[0-9a-f]{6}$/i.test(d.dataset.roleColor)) d.style.background = d.dataset.roleColor; });
         bindTableFilter($('#sh-filter', el), $('#sh-body', el));
 
         $('#sh-body', el).addEventListener('click', async (e) => {
@@ -605,4 +665,4 @@ async function mountJson(el, guildId, { config }) {
     return { isDirty: () => editor.value !== original };
 }
 
-const TAB_MOUNTERS = { settings: mountSettings, shop: mountShop, moderation: mountModeration, json: mountJson };
+const TAB_MOUNTERS = { settings: mountSettings, chat: mountChat, shop: mountShop, moderation: mountModeration, audit: mountAudit, json: mountJson };

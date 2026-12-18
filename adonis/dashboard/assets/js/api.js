@@ -74,31 +74,58 @@ async function timedFetch(url, options, timeoutMs) {
     }
 }
 
+// Wake-up probing: exponential back-off (1.5s, 3s, 6s, 12s, 24s, 30s…), at most
+// MAX_PING_ATTEMPTS pings per wake cycle. After giving up, automatic callers
+// (polling, background requests) are refused for OFFLINE_COOLDOWN_MS so a dead or
+// misconfigured backend isn't hammered; the Retry buttons pass { force: true }.
+const MAX_PING_ATTEMPTS = 8;
+const OFFLINE_COOLDOWN_MS = 60_000;
+let offlineSince = 0;
+let lastWakeError = null;
+
 /** Resolves when /ping answers; shared by all callers. */
-export function ensureAwake() {
+export function ensureAwake({ force = false } = {}) {
     if (phase === 'online') return Promise.resolve();
     if (wakePromise) return wakePromise;
+    if (!force && phase === 'offline' && Date.now() - offlineSince < OFFLINE_COOLDOWN_MS) {
+        return Promise.reject(lastWakeError);
+    }
+
+    const giveUp = (err) => {
+        offlineSince = Date.now();
+        lastWakeError = err;
+        setPhase('offline', { message: err.message });
+        throw err;
+    };
 
     wakePromise = (async () => {
         const started = Date.now();
         let delay = 1500;
-        let attempt = 0;
-        while (Date.now() - started < CONFIG.wakeTimeoutMs) {
-            attempt++;
+        for (let attempt = 1; attempt <= MAX_PING_ATTEMPTS && Date.now() - started < CONFIG.wakeTimeoutMs; attempt++) {
+            let res = null;
             try {
-                const res = await timedFetch(`${CONFIG.apiBase}/api/v1/ping`, {}, 12_000);
+                res = await timedFetch(`${CONFIG.apiBase}/api/v1/ping`, {}, 12_000);
+            } catch { /* asleep, timed out, unreachable, or blocked by CORS — can't tell which */ }
+
+            if (res) {
                 const json = await res.json().catch(() => null);
                 if (res.ok && json?.ok) {
                     setPhase('online', { data: json.data });
                     return json.data;
                 }
-            } catch { /* still asleep / unreachable */ }
+                // The server answered but has no dashboard API: retrying won't help.
+                if (res.status === 404 || res.status === 405 || (res.status < 500 && !json)) {
+                    giveUp(new ApiError(res.status, 'API_NOT_FOUND',
+                        `${CONFIG.apiBase} has no dashboard API (/api/v1/ping returned HTTP ${res.status}). Deploy the bot with src/web/dashboardApi and check apiBase in config.js.`));
+                }
+            }
+
             setPhase('waking', { elapsedMs: Date.now() - started, attempt });
-            await new Promise(r => setTimeout(r, delay));
-            delay = Math.min(delay * 1.4, 5000);
+            if (attempt < MAX_PING_ATTEMPTS) await new Promise(r => setTimeout(r, delay));
+            delay = Math.min(delay * 2, 30_000);
         }
-        setPhase('offline');
-        throw new ApiError(0, 'BACKEND_UNAVAILABLE', 'The backend did not wake up. Check the Render service and try again.');
+        giveUp(new ApiError(0, 'BACKEND_UNAVAILABLE',
+            `Could not reach ${CONFIG.apiBase}. If this keeps happening: check apiBase in config.js, and that the deployed bot includes the dashboard API (open ${CONFIG.apiBase}/api/v1/ping — it should show {"ok":true,…}).`));
     })().finally(() => { wakePromise = null; });
 
     return wakePromise;

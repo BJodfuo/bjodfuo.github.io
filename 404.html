@@ -1,110 +1,45 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bs-theme="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="google-site-verification" content="kJriOVomQSQIrqSk2iZINwE-P_TvZl9QMTF5xm8yarc" />
-    <title>404 | Page Not Found</title>
-
-    <script>
-        // Adonis dashboard deep links: GitHub Pages only serves real files, so
-        // /adonis/dashboard/economy → /adonis/dashboard/#/economy (hash routing).
-        (function () {
-            var base = '/adonis/dashboard';
-            var path = location.pathname.replace(/\/+$/, '');
-            var lower = path.toLowerCase();
-            if (lower === base || lower.indexOf(base + '/') === 0) {
-                var rest = path.slice(base.length).replace(/^\/+/, '');
-                location.replace(base + '/' + (rest ? '#/' + rest : location.hash));
-            }
-        })();
-    </script>
-    
-    <link rel="icon" type="image/png" href="/logo.png">
-
-    <link href="/css.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
-    <style>
-        body {
-            background-color: #0f111a;
-            color: #f8f9fa;
-            font-family: system-ui, -apple-system, sans-serif;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 2rem 0;
-        }
-        .error-card {
-            background-color: #161925;
-            border: 1px solid #23283d;
-            border-radius: 16px;
-            max-width: 520px;
-            width: 100%;
-            padding: 2.5rem;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
-        }
-        .error-code {
-            font-size: 5rem;
-            font-weight: 800;
-            color: #7289da;
-            line-height: 1;
-        }
-        .custom-quote {
-            border-left: 3px solid #e05252;
-            padding-left: 1rem;
-            background-color: #24191f;
-            border-radius: 0 8px 8px 0;
-        }
-        .custom-btn {
-            background-color: #1f2336;
-            border: 1px solid #2d334d;
-            color: #f8f9fa;
-            transition: all 0.2s ease-in-out;
-            text-align: center;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 0.75rem 1.2rem;
-        }
-        .custom-btn:hover {
-            background-color: #2d334d;
-            border-color: #7289da;
-            color: #ffffff;
-            transform: translateY(-2px);
-        }
-        .footer-copyright {
-            color: #4e5569;
-            font-size: 0.8rem;
-        }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
+    <meta name="robots" content="noindex">
+    <title>Page not found · BJodfuo</title>
+    <meta name="theme-color" content="#0f111a">
+    <!-- Sends /adonis/dashboard/<route> deep links to the dashboard's hash route. -->
+    <script src="/assets/js/dashboard-redirect.js"></script>
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
+    <link rel="stylesheet" href="/assets/vendor/bootstrap-5.3.9/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/assets/vendor/bootstrap-icons-1.13.2/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/assets/css/site.css">
 </head>
 <body>
+<a class="skip-link visually-hidden-focusable" href="#main">Skip to content</a>
 
-<div class="container d-flex flex-column align-items-center justify-content-center" style="max-width: 520px; width: 90%;">
-    <div class="error-card mb-3 text-center">
-        
-        <div class="error-code font-monospace mb-2">404</div>
-        <h3 class="fw-bold mb-3">Page Not Found</h3>
-        
-        <p class="small text-secondary mb-4">The route you are trying to access does not exist or has been moved completely.</p>
+<header class="site-header">
+    <nav class="navbar container" aria-label="Site">
+        <a class="navbar-brand" href="/"><img src="/assets/img/bjodfuo-avatar-192.png" width="28" height="28" alt="">BJodfuo</a>
+    </nav>
+</header>
 
-        <div class="custom-quote p-3 text-start mb-4">
-            <p class="mb-0 text-light small font-monospace">"The site is under construction or you've hit a dead end..."</p>
-        </div>
-
-        <div class="d-grid">
-            <a href="/" class="btn custom-btn rounded-3 fw-bold">
-                <i class="bi bi-house-door-fill me-2"></i> Back to Home Page
-            </a>
-        </div>
+<main id="main" class="site-main">
+    <div class="container narrow">
+        <article class="site-card text-center">
+            <p class="error-code mb-2" aria-hidden="true">404</p>
+            <h1 class="h3 fw-bold mb-3">Page not found</h1>
+            <p class="small text-body-secondary mb-4">This page doesn’t exist or has moved.</p>
+            <nav class="d-grid gap-2" aria-label="Where to go next">
+                <a href="/" class="link-tile justify-content-center"><i class="bi bi-house-door-fill" aria-hidden="true"></i><span>Home</span></a>
+                <a href="/roblox-projects" class="link-tile justify-content-center"><i class="bi bi-controller" aria-hidden="true"></i><span>Roblox projects</span></a>
+                <a href="/adonis/" class="link-tile justify-content-center"><i class="bi bi-robot" aria-hidden="true"></i><span>Adonis</span></a>
+            </nav>
+        </article>
     </div>
-    
-    <div class="text-center footer-copyright">
-        © 2026 BJodfuo. All rights reserved.
-    </div>
-</div>
+</main>
 
-<script src="/starterscripts.js"></script>
+<footer class="site-footer">
+    <div class="container"><span>© 2026 BJodfuo</span></div>
+</footer>
 </body>
 </html>

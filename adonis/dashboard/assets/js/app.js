@@ -1,23 +1,37 @@
 // ============================================================
-// APP SHELL: boot → (wake backend) → auth → hash router
+// APP SHELL: boot → (wake backend) → auth → /me → hash router
 // ============================================================
 // Hash routing (#/economy, #/guilds/<id>/shop …) means GitHub Pages only
 // ever serves /adonis/dashboard/index.html — refreshing any view can't 404.
+//
+// Roles (from GET /me):
+//   bot_admin   — every page.
+//   guild_admin — Servers, plus each server they administer.
+//   member      — Servers (empty state with an invite link).
+// Route guards and hidden nav items are only for clarity. The API refuses
+// anything a user is not allowed to do, whatever this file shows.
 // ============================================================
 
 import { CONFIG } from './config.js';
 import { api, apiUrl, events, ensureAwake, getSession, saveSession, clearSession, getPhase } from './api.js';
-import { $, $$, toast, toggleTheme, render, html, withBusy, confirmDialog, errorState } from './ui.js';
+import { $, $$, toast, toggleTheme, render, html, confirmDialog, errorState } from './ui.js';
+import { setMe, can, role, ROLE_LABELS } from './state.js';
 
+// cap: the /me capability a route needs (null = any signed-in user).
 const ROUTES = [
-    { re: /^\/overview$/, nav: 'overview', load: () => import('./views/overview.js') },
-    { re: /^\/guilds$/, nav: 'guilds', load: () => import('./views/guilds.js') },
-    { re: /^\/guilds\/(\d{17,20})(?:\/(settings|shop|moderation|json))?$/, keys: ['guildId', 'tab'], nav: 'guilds', load: () => import('./views/guild.js') },
-    { re: /^\/economy(?:\/(\d{17,20}))?$/, keys: ['userId'], nav: 'economy', load: () => import('./views/economy.js') },
-    { re: /^\/ai$/, nav: 'ai', load: () => import('./views/ai.js') },
-    { re: /^\/logs$/, nav: 'logs', load: () => import('./views/logs.js') },
-    { re: /^\/backup$/, nav: 'backup', load: () => import('./views/backup.js') }
+    { re: /^\/overview$/, nav: 'overview', cap: 'globalControls', load: () => import('./views/overview.js') },
+    { re: /^\/guilds$/, nav: 'guilds', cap: null, load: () => import('./views/guilds.js') },
+    { re: /^\/guilds\/(\d{17,20})(?:\/(settings|chat|shop|moderation|audit|json))?$/, keys: ['guildId', 'tab'], nav: 'guilds', cap: null, load: () => import('./views/guild.js') },
+    { re: /^\/economy(?:\/(\d{17,20}))?$/, keys: ['userId'], nav: 'economy', cap: 'economyGlobal', load: () => import('./views/economy.js') },
+    { re: /^\/dm$/, nav: 'dm', cap: 'dmSend', load: () => import('./views/dm.js') },
+    { re: /^\/announcements$/, nav: 'announcements', cap: 'announcements', load: () => import('./views/announcements.js') },
+    { re: /^\/audit$/, nav: 'audit', cap: 'auditGlobal', load: () => import('./views/audit.js') },
+    { re: /^\/ai$/, nav: 'ai', cap: 'globalControls', load: () => import('./views/ai.js') },
+    { re: /^\/logs$/, nav: 'logs', cap: 'globalControls', load: () => import('./views/logs.js') },
+    { re: /^\/backup$/, nav: 'backup', cap: 'globalControls', load: () => import('./views/backup.js') }
 ];
+
+const homeHash = () => (can('globalControls') ? '#/overview' : '#/guilds');
 
 let current = null;          // { destroy?, isDirty? } returned by the mounted view
 let currentHash = '';
@@ -62,7 +76,7 @@ events.addEventListener('unauthorized', () => {
     toast('Your session expired. Please sign in again.', 'warning');
     showLogin();
 });
-$('#wake-retry').addEventListener('click', () => ensureAwake().catch(() => {}));
+$('#wake-retry').addEventListener('click', () => ensureAwake({ force: true }).catch(() => {}));
 
 // ---------- login ----------
 function randomNonce() {
@@ -85,8 +99,7 @@ async function showLogin(errorMessage = '') {
         const cfg = await api.get('/auth/config', { auth: false });
         $('#login-discord').disabled = !cfg.discord;
         $('#login-discord').title = cfg.discord ? '' : 'Discord login is not configured on the server.';
-        $('#login-password').hidden = !cfg.password;
-        if (!cfg.discord && !cfg.password) showLoginError('No login method is enabled on the backend. See DASHBOARD.md.');
+        if (!cfg.discord) showLoginError('Discord login is not configured on the backend yet. See DASHBOARD.md in the bot repository.');
     } catch (err) {
         showLoginError(err.message);
     }
@@ -100,32 +113,31 @@ $('#login-discord').addEventListener('click', () => {
     location.href = apiUrl(`/auth/discord/login?return=${encodeURIComponent(ret)}&nonce=${encodeURIComponent(nonce)}`);
 });
 
-$('#login-password').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    showLoginError('');
-    const btn = e.submitter || $('#login-password button[type=submit]');
-    await withBusy(btn, async () => {
-        try {
-            const session = await api.post('/auth/password', { username: $('#login-username').value, password: $('#login-pass').value }, { auth: false });
-            saveSession(session, $('#login-remember').checked);
-            $('#login-pass').value = '';
-            await enterApp(session);
-        } catch (err) {
-            showLoginError(err.message);
-        }
-    });
-});
-
 // ---------- shell ----------
-async function enterApp(session) {
+/** Show or hide nav items by capability (data-cap on the <li>). */
+function applyCapabilities() {
+    $$('[data-cap]').forEach(li => { li.hidden = !can(li.dataset.cap); });
+    $('#nav-admin-label').hidden = !can('globalControls');
+}
+
+async function enterApp(session, me) {
+    setMe(me);
     shellShown = true;
     showScreen('shell');
-    $('#me-name').textContent = session.user?.name || 'Admin';
-    $('#me-method').textContent = session.user?.method === 'discord' ? 'Discord admin' : 'Password login';
-    if (session.user?.avatar) $('#me-avatar').src = session.user.avatar;
+    $('#me-name').textContent = me.user?.name || session.user?.name || 'Signed in';
+    $('#me-method').textContent = ROLE_LABELS[role()] || '';
+    const avatar = me.user?.avatar || session.user?.avatar;
+    if (avatar && /^https:\/\/cdn\.discordapp\.com\//.test(avatar)) $('#me-avatar').src = avatar;
+    applyCapabilities();
     updateConnection({ phase: getPhase() });
-    if (!location.hash.startsWith('#/')) history.replaceState(null, '', `${CONFIG.basePath}#/overview`);
+    if (!location.hash.startsWith('#/')) history.replaceState(null, '', `${CONFIG.basePath}${homeHash()}`);
     await route();
+}
+
+/** Load /me for a stored or freshly issued session, then open the app. */
+async function startSession(session) {
+    const me = await api.get('/me');
+    return enterApp(session, me);
 }
 
 $('#logout').addEventListener('click', async () => {
@@ -158,10 +170,12 @@ function match(path) {
 
 async function route() {
     if (!shellShown) return;
-    const path = location.hash.replace(/^#/, '') || '/overview';
+    const path = location.hash.replace(/^#/, '') || homeHash().slice(1);
     const found = match(path);
-    if (!found) {
-        history.replaceState(null, '', `${CONFIG.basePath}#/overview`);
+    // Unknown route, or one this role cannot use: go home instead.
+    if (!found || (found.route.cap && !can(found.route.cap))) {
+        if (found) toast('That page is only available to Adonis bot admins.', 'warning');
+        history.replaceState(null, '', `${CONFIG.basePath}${homeHash()}`);
         return route();
     }
 
@@ -215,11 +229,11 @@ async function boot() {
     let oauth = null;
     if (/^#auth(_error)?=/.test(location.hash)) {
         oauth = new URLSearchParams(location.hash.slice(1));
-        history.replaceState(null, '', `${CONFIG.basePath}#/overview`);
+        history.replaceState(null, '', CONFIG.basePath);
     }
 
     try {
-        await ensureAwake();
+        await ensureAwake({ force: true }); // boot is user-initiated (page load / Try again)
     } catch (err) {
         $('#boot-status').textContent = err.message;
         $('#boot-retry').hidden = false;
@@ -238,8 +252,9 @@ async function boot() {
             const session = await api.post('/auth/exchange', { code: oauth.get('auth') }, { auth: false });
             saveSession(session, remember);
             toast(`Welcome, ${session.user.name}!`, 'success');
-            return enterApp(session);
+            return await startSession(session);
         } catch (err) {
+            clearSession();
             return showLogin(err.message);
         }
     }
@@ -247,8 +262,7 @@ async function boot() {
     const session = getSession();
     if (!session) return showLogin();
     try {
-        const { user } = await api.get('/auth/me');
-        return enterApp({ ...session, user });
+        return await startSession(session);
     } catch (err) {
         clearSession();
         return showLogin(err.status === 401 || err.status === 403 ? err.message : '');

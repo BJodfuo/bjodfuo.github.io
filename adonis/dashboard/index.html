@@ -5,14 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <meta name="referrer" content="no-referrer">
-    <!-- No inline scripts allowed; API calls may go to any https origin (your Render URL). -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data: https://cdn.discordapp.com; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'; object-src 'none'">
+    <!--
+        CSP: every script, style and font is served from this site (/assets/vendor). No inline
+        script or style. API calls only go to the Render backend (or a local bot while developing).
+        If you change apiBase in assets/js/config.js, change connect-src here too.
+        GitHub Pages cannot send headers, so frame-ancestors is not available; the page is noindex.
+    -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob: https://cdn.discordapp.com https://media.discordapp.net; connect-src 'self' https://bjodfuo-github-io.onrender.com http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'">
     <title>Adonis Dashboard</title>
     <link rel="icon" type="image/svg+xml" href="/adonis/dashboard/assets/img/adonis-mark.svg">
 
     <script src="/adonis/dashboard/assets/js/theme-init.js"></script>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" integrity="sha384-XGjxtQfXaH2tnPFa9x+ruJTuLE3Aa6LhHSWRr1XeTyhezb4abCG4ccI5AkVDxqC+" crossorigin="anonymous">
+    <link rel="stylesheet" href="/assets/vendor/bootstrap-5.3.9/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/assets/vendor/bootstrap-icons-1.13.2/bootstrap-icons.min.css">
     <link rel="stylesheet" href="/adonis/dashboard/assets/css/dashboard.css">
 </head>
 <body>
@@ -30,7 +35,7 @@
         <div class="adn-boot-card text-center">
             <img src="/adonis/dashboard/assets/img/adonis-mark.svg" alt="" class="adn-boot-logo mb-3" width="72" height="72">
             <h1 class="h4 fw-bold mb-1">Adonis Dashboard</h1>
-            <p class="text-body-secondary small mb-4" id="boot-status">Connecting to the backend…</p>
+            <p class="text-body-secondary small mb-4" id="boot-status" role="status">Connecting to the backend…</p>
             <div class="progress adn-boot-progress mb-2" role="progressbar" aria-label="Wake-up progress">
                 <div class="progress-bar progress-bar-striped progress-bar-animated" id="boot-progress"></div>
             </div>
@@ -48,28 +53,22 @@
             <div class="text-center mb-4">
                 <img src="/adonis/dashboard/assets/img/adonis-mark.svg" alt="" class="adn-boot-logo mb-3" width="72" height="72">
                 <h1 class="h4 fw-bold mb-1">Adonis Dashboard</h1>
-                <p class="text-body-secondary small mb-0">Admins only. Sign in to manage the bot.</p>
+                <p class="text-body-secondary small mb-0">Manage Adonis in servers where you are an Administrator.</p>
             </div>
             <div id="login-error" class="alert alert-danger small py-2" hidden role="alert"></div>
             <button type="button" class="btn btn-discord w-100 py-2 fw-semibold" id="login-discord">
-                <i class="bi bi-discord me-2"></i>Sign in with Discord
+                <i class="bi bi-discord me-2" aria-hidden="true"></i>Sign in with Discord
             </button>
-            <form id="login-password" class="mt-3" hidden>
-                <div class="adn-divider small text-body-secondary my-3"><span>or with a password</span></div>
-                <div class="mb-2">
-                    <label class="form-label small" for="login-username">Username</label>
-                    <input class="form-control" id="login-username" autocomplete="username" required maxlength="64">
-                </div>
-                <div class="mb-3">
-                    <label class="form-label small" for="login-pass">Password</label>
-                    <input class="form-control" id="login-pass" type="password" autocomplete="current-password" required maxlength="200">
-                </div>
-                <button class="btn btn-outline-secondary w-100" type="submit" data-busy-text="Signing in…">Sign in</button>
-            </form>
             <div class="form-check mt-3 small">
                 <input class="form-check-input" type="checkbox" id="login-remember">
                 <label class="form-check-label" for="login-remember">Keep me signed in on this device</label>
             </div>
+            <p class="small text-body-secondary mt-3 mb-0">
+                Adonis asks Discord only for your username and avatar (<code>identify</code>) and your server list
+                (<code>guilds</code>), to see which servers you administer. It cannot read your messages or act as you, and
+                the Discord access token is revoked right after sign-in.
+                <a href="/adonis/privacypolicy.html">Privacy policy</a>
+            </p>
         </div>
     </section>
 
@@ -77,7 +76,7 @@
     <div id="shell" class="adn-shell" hidden>
         <header class="adn-topbar d-lg-none">
             <button class="btn btn-link text-body p-1" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar" aria-label="Open menu">
-                <i class="bi bi-list fs-4"></i>
+                <i class="bi bi-list fs-4" aria-hidden="true"></i>
             </button>
             <span class="fw-bold">Adonis</span>
             <span class="adn-conn-dot ms-auto" data-conn title="Backend status"></span>
@@ -89,17 +88,21 @@
                 <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="Close"></button>
             </div>
             <div class="adn-sidebar-inner">
-                <a class="adn-brand" href="#/overview">
+                <a class="adn-brand" href="#/guilds">
                     <img src="/adonis/dashboard/assets/img/adonis-mark.svg" alt="" width="32" height="32">
                     <span>Adonis<small>Dashboard</small></span>
                 </a>
                 <ul class="nav flex-column adn-nav">
-                    <li><a class="nav-link" href="#/overview" data-nav="overview"><i class="bi bi-speedometer2"></i>Overview</a></li>
-                    <li><a class="nav-link" href="#/guilds" data-nav="guilds"><i class="bi bi-hdd-stack"></i>Servers</a></li>
-                    <li><a class="nav-link" href="#/economy" data-nav="economy"><i class="bi bi-gem"></i>Economy</a></li>
-                    <li><a class="nav-link" href="#/ai" data-nav="ai"><i class="bi bi-stars"></i>AI Chat</a></li>
-                    <li><a class="nav-link" href="#/logs" data-nav="logs"><i class="bi bi-terminal"></i>Logs</a></li>
-                    <li><a class="nav-link" href="#/backup" data-nav="backup"><i class="bi bi-cloud-arrow-down"></i>Backup</a></li>
+                    <li data-cap="globalControls" hidden><a class="nav-link" href="#/overview" data-nav="overview"><i class="bi bi-speedometer2" aria-hidden="true"></i>Overview</a></li>
+                    <li><a class="nav-link" href="#/guilds" data-nav="guilds"><i class="bi bi-hdd-stack" aria-hidden="true"></i>Servers</a></li>
+                    <li class="adn-nav-label" id="nav-admin-label" hidden>Bot admin</li>
+                    <li data-cap="dmSend" hidden><a class="nav-link" href="#/dm" data-nav="dm"><i class="bi bi-envelope" aria-hidden="true"></i>Direct messages</a></li>
+                    <li data-cap="announcements" hidden><a class="nav-link" href="#/announcements" data-nav="announcements"><i class="bi bi-megaphone" aria-hidden="true"></i>Announcements</a></li>
+                    <li data-cap="economyGlobal" hidden><a class="nav-link" href="#/economy" data-nav="economy"><i class="bi bi-gem" aria-hidden="true"></i>Economy</a></li>
+                    <li data-cap="globalControls" hidden><a class="nav-link" href="#/ai" data-nav="ai"><i class="bi bi-stars" aria-hidden="true"></i>AI chat</a></li>
+                    <li data-cap="auditGlobal" hidden><a class="nav-link" href="#/audit" data-nav="audit"><i class="bi bi-journal-text" aria-hidden="true"></i>Audit log</a></li>
+                    <li data-cap="globalControls" hidden><a class="nav-link" href="#/logs" data-nav="logs"><i class="bi bi-terminal" aria-hidden="true"></i>Console logs</a></li>
+                    <li data-cap="globalControls" hidden><a class="nav-link" href="#/backup" data-nav="backup"><i class="bi bi-cloud-arrow-down" aria-hidden="true"></i>Backup</a></li>
                 </ul>
                 <div class="adn-sidebar-footer">
                     <div class="adn-conn small mb-3"><span class="adn-conn-dot" data-conn></span><span id="conn-text">Connecting…</span></div>
@@ -109,8 +112,8 @@
                             <div class="fw-semibold text-truncate" id="me-name">—</div>
                             <div class="text-body-secondary" id="me-method"></div>
                         </div>
-                        <button class="btn btn-sm btn-outline-secondary" id="theme-toggle" type="button" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi bi-moon-stars"></i></button>
-                        <button class="btn btn-sm btn-outline-secondary" id="logout" type="button" title="Sign out" aria-label="Sign out"><i class="bi bi-box-arrow-right"></i></button>
+                        <button class="btn btn-sm btn-outline-secondary" id="theme-toggle" type="button" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi bi-moon-stars" aria-hidden="true"></i></button>
+                        <button class="btn btn-sm btn-outline-secondary" id="logout" type="button" title="Sign out" aria-label="Sign out"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></button>
                     </div>
                 </div>
             </div>
@@ -139,7 +142,7 @@
 
     <noscript><div class="adn-center-screen">This dashboard needs JavaScript.</div></noscript>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <script src="/assets/vendor/bootstrap-5.3.9/js/bootstrap.bundle.min.js"></script>
     <script type="module" src="/adonis/dashboard/assets/js/app.js"></script>
 </body>
 </html>

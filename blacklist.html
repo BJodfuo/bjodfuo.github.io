@@ -1,262 +1,132 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bs-theme="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BJodfuo | Blacklist</title>
-    
-    <link rel="icon" type="image/png" href="/logo.png">
-    <link href="css.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    
-    <style>
-        body {
-            background-color: #0f111a;
-            color: #f8f9fa;
-            font-family: system-ui, -apple-system, sans-serif;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 1.5rem 0.75rem;
-        }
-        .rules-card {
-            background-color: #161925;
-            border: 1px solid #2d334d;
-            border-radius: 16px;
-            max-width: 720px;
-            width: 100%;
-            padding: 1.5rem;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
-        }
-        @media (min-width: 768px) {
-            .rules-card {
-                padding: 2.5rem;
-            }
-        }
-        .header-icon {
-            font-size: 2.2rem;
-            color: #f87171;
-        }
-        @media (min-width: 768px) {
-            .header-icon {
-                font-size: 2.5rem;
-            }
-        }
-        .custom-quote {
-            border-left: 3px solid #f87171;
-            padding-left: 0.85rem;
-            background-color: #1d2133;
-            border-radius: 0 8px 8px 0;
-        }
-        
-        .rule-item {
-            background-color: #1f2336;
-            border: 1px solid #2d334d;
-            border-radius: 12px;
-            padding: 1rem;
-            margin-bottom: 0.85rem;
-            transition: border-color 0.2s ease-in-out, transform 0.2s ease-in-out;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-        }
-        .rule-item:hover {
-            border-color: #f87171;
-            transform: translateY(-2px);
-        }
-
-        .rule-number {
-            background-color: #2d334d;
-            color: #f87171;
-            font-weight: bold;
-            font-size: 0.85rem;
-            min-width: 32px;
-            height: 32px;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-
-        .text-high-visibility { color: #f8fafc !important; }
-        .text-subtext-visible { color: #cbd5e1 !important; }
-
-        .badge-permanent {
-            background-color: #450a0a;
-            color: #f87171;
-            border: 1px solid #991b1b;
-            font-size: 0.75rem;
-            white-space: nowrap;
-        }
-        @media (min-width: 768px) {
-            .badge-permanent {
-                font-size: 0.85rem;
-            }
-        }
-
-        .platform-tag {
-            background-color: #1a1d2d;
-            border: 1px solid #2d334d;
-            border-radius: 6px;
-            padding: 0.5rem 0.75rem;
-            font-size: 0.8rem;
-            word-break: break-all;
-        }
-        @media (min-width: 768px) {
-            .platform-tag {
-                font-size: 0.85rem;
-            }
-        }
-
-        .icon-btn {
-            color: #94a3b8;
-            font-size: 1.4rem;
-            transition: color 0.2s ease-in-out, transform 0.2s ease-in-out;
-            display: inline-block;
-            cursor: pointer;
-        }
-        .icon-btn:hover { transform: translateY(-2px); }
-        .icon-btn.discord:hover { color: #5865F2; }
-        .footer-copyright { color: #64748b; font-size: 0.8rem; }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <!-- Moderation record that names accounts: kept out of search results and the sitemap. -->
+    <meta name="robots" content="noindex, nofollow">
+    <title>Community blacklist · BJodfuo</title>
+    <meta name="theme-color" content="#0f111a">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
+    <link rel="stylesheet" href="/assets/vendor/bootstrap-5.3.9/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/assets/vendor/bootstrap-icons-1.13.2/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/assets/css/site.css">
 </head>
 <body>
+<a class="skip-link visually-hidden-focusable" href="#main">Skip to content</a>
 
-<div class="container d-flex flex-column align-items-center justify-content-center px-2" style="max-width: 720px; width: 100%;">
-    <div class="rules-card mb-3">
-        
-        <!-- Header Section -->
-        <div class="d-flex align-items-center gap-3 text-start mb-4">
-            <i class="bi bi-slash-circle header-icon flex-shrink-0"></i>
-            <div>
-                <h2 class="fw-bold mb-0 text-high-visibility fs-4 fs-md-3">Community Blacklist</h2>
-                <p class="small text-subtext-visible mb-0">Permanent record of banned violators across Discord and Roblox</p>
-            </div>
+<header class="site-header">
+    <nav class="navbar navbar-expand-sm container" aria-label="Site">
+        <a class="navbar-brand" href="/"><img src="/assets/img/bjodfuo-avatar-192.png" width="28" height="28" alt="">BJodfuo</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#site-nav" aria-controls="site-nav" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+        <div class="collapse navbar-collapse" id="site-nav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="/roblox-projects">Projects</a></li>
+                <li class="nav-item"><a class="nav-link" href="/adonis/">Adonis</a></li>
+                <li class="nav-item"><a class="nav-link" href="/guidelines">Guidelines</a></li>
+            </ul>
         </div>
+    </nav>
+</header>
 
-        <!-- Strict Zero-Tolerance Disclaimer -->
-        <div class="custom-quote p-3 text-start mb-4">
-            <p class="mb-0 text-high-visibility small font-monospace text-uppercase fw-bold" style="font-size: 0.75rem; line-height: 1.4;">
-                NO TOLERANCE POLICY: INDIVIDUALS LISTED HERE ARE PERMANENTLY BLACKLISTED AND WILL NEVER BE TOLERATED IN OUR COMMUNITIES OR GAMES. ONCE BLACKLISTED, YOU REMAIN LISTED FOREVER. APPEALS ARE NEITHER OFFERED NOR ACCEPTED.
-            </p>
-        </div>
-
-        <!-- Dynamic Container for Blacklisted Violators -->
-        <div id="blacklist-container" class="text-start mb-4"></div>
-
-        <!-- Navigation / Footer Link -->
-        <div class="text-center pt-3 border-top border-secondary border-opacity-25">
-            <a href="https://discord.gg/D3WfTrus5k" target="_blank" class="icon-btn discord me-2" title="Join Discord">
-                <i class="bi bi-discord"></i>
-            </a>
-            <span class="small text-subtext-visible">Join our official server for updates.</span>
-        </div>
-
-    </div>
-    
-    <div class="text-center footer-copyright pb-2">
-        © 2026 BJodfuo. All rights reserved.
-    </div>
-</div>
-
-<script>
-// Array of violators linking Discord and Roblox accounts along with their display name reference
-const blacklistedUsers = [
-    {
-        displayName: "Arlev",
-        discordUser: "arlevisii",
-        discordId: "423252325407260674",
-        robloxUser: "arlevisii",
-        robloxId: "66957158"
-    },
-    {
-        displayName: "j2q",
-        discordUser: "virgxlfv.",
-        discordId: "763346126451507232",
-        robloxUser: "PRINCE_PEARL123",
-        robloxId: "1722213113"
-    },
-    {
-        displayName: "Frozen",
-        discordUser: "itisfrozen",
-        discordId: "893695046233247795",
-        robloxUser: "0_0Frozen",
-        robloxId: "928307907"
-    },
-    {
-        displayName: "blaze",
-        discordUser: "blazegodfire1",
-        discordId: "928726982110359653",
-        robloxUser: "blazegodfire1",
-        robloxId: "1288343332"
-    },
-    {
-        displayName: "Baller (Red)",
-        discordUser: "baller0419",
-        discordId: "201833298031280128",
-        robloxUser: "reddiamondshield",
-        robloxId: "93443905"
-    },
-    {
-        displayName: "Aviax",
-        discordUser: "imperialorange",
-        discordId: "891318422225428541",
-        robloxUser: "XxHunterxX907",
-        robloxId: "1669558505"
-    },
-    {
-        displayName: "Zephira",
-        discordUser: "zeph.ira",
-        discordId: "1347604184308125828",
-        robloxUser: "?",
-        robloxId: "?"
-    },
-    {
-        displayName: "Tguy",
-        discordUser: "tguy863",
-        discordId: "1177692012569448569",
-        robloxUser: "?",
-        robloxId: "?"
-    }
-];
-
-// Render paired accounts into the blacklist container
-const container = document.getElementById('blacklist-container');
-
-blacklistedUsers.forEach((user, index) => {
-    container.innerHTML += `
-        <div class="rule-item d-flex align-items-start gap-2 gap-md-3">
-            <span class="rule-number">${index + 1}</span>
-            <div class="w-100 overflow-hidden">
-                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-                    <span class="fw-bold text-high-visibility text-truncate" style="max-width: 65%;">${user.displayName}</span>
-                    <span class="badge badge-permanent px-2 py-1 rounded">
-                        <i class="bi bi-ban me-1"></i>Permanent Blacklist
-                    </span>
-                </div>
-                
-                <div class="d-flex flex-column gap-2">
-                    <div class="platform-tag d-flex flex-wrap justify-content-between align-items-center gap-1">
-                        <div class="d-flex align-items-center text-truncate" style="max-width: 100%;">
-                            <i class="bi bi-discord text-primary me-2 flex-shrink-0"></i>
-                            <span class="text-high-visibility fw-semibold text-truncate">${user.discordUser}</span>
-                        </div>
-                        <span class="small text-subtext-visible text-now5rap font-monospace" style="font-size: 0.75rem;">ID: ${user.discordId}</span>
-                    </div>
-
-                    <div class="platform-tag d-flex flex-wrap justify-content-between align-items-center gap-1">
-                        <div class="d-flex align-items-center text-truncate" style="max-width: 100%;">
-                            <i class="bi bi-controller text-danger me-2 flex-shrink-0"></i>
-                            <span class="text-high-visibility fw-semibold text-truncate">${user.robloxUser}</span>
-                        </div>
-                        <span class="small text-subtext-visible text-nowrap font-monospace" style="font-size: 0.75rem;">ID: ${user.robloxId}</span>
-                    </div>
+<main id="main" class="site-main">
+    <div class="container medium">
+        <article class="site-card" aria-labelledby="page-title">
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <i class="bi bi-slash-circle fs-1 text-danger" aria-hidden="true"></i>
+                <div>
+                    <h1 id="page-title" class="h3 fw-bold mb-0">Community blacklist</h1>
+                    <p class="small text-body-secondary mb-0">Accounts permanently banned from our Discord server and Roblox games</p>
                 </div>
             </div>
-        </div>
-    `;
-});
-</script>
-<script src="starterscripts.js"></script>
+
+            <div class="quote is-danger mb-4">
+                <p class="mb-0 small font-monospace">Accounts listed here are permanently blacklisted from our communities and games. Entries are permanent and appeals are not accepted. See the <a href="/guidelines">community guidelines</a>.</p>
+            </div>
+
+            <ol class="bl-list">
+                <li>
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <h2 class="h6 fw-bold mb-0">Arlev</h2>
+                        <span class="penalty penalty-permban"><i class="bi bi-ban" aria-hidden="true"></i>Permanent blacklist</span>
+                    </div>
+                        <div class="bl-account"><span><i class="bi bi-discord me-2" aria-hidden="true"></i><span class="visually-hidden">Discord: </span>arlevisii</span><span class="id">ID 423252325407260674</span></div>
+                        <div class="bl-account"><span><i class="bi bi-controller me-2" aria-hidden="true"></i><span class="visually-hidden">Roblox: </span>arlevisii</span><span class="id">ID 66957158</span></div>
+                </li>
+                <li>
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <h2 class="h6 fw-bold mb-0">j2q</h2>
+                        <span class="penalty penalty-permban"><i class="bi bi-ban" aria-hidden="true"></i>Permanent blacklist</span>
+                    </div>
+                        <div class="bl-account"><span><i class="bi bi-discord me-2" aria-hidden="true"></i><span class="visually-hidden">Discord: </span>virgxlfv.</span><span class="id">ID 763346126451507232</span></div>
+                        <div class="bl-account"><span><i class="bi bi-controller me-2" aria-hidden="true"></i><span class="visually-hidden">Roblox: </span>PRINCE_PEARL123</span><span class="id">ID 1722213113</span></div>
+                </li>
+                <li>
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <h2 class="h6 fw-bold mb-0">Frozen</h2>
+                        <span class="penalty penalty-permban"><i class="bi bi-ban" aria-hidden="true"></i>Permanent blacklist</span>
+                    </div>
+                        <div class="bl-account"><span><i class="bi bi-discord me-2" aria-hidden="true"></i><span class="visually-hidden">Discord: </span>itisfrozen</span><span class="id">ID 893695046233247795</span></div>
+                        <div class="bl-account"><span><i class="bi bi-controller me-2" aria-hidden="true"></i><span class="visually-hidden">Roblox: </span>0_0Frozen</span><span class="id">ID 928307907</span></div>
+                </li>
+                <li>
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <h2 class="h6 fw-bold mb-0">blaze</h2>
+                        <span class="penalty penalty-permban"><i class="bi bi-ban" aria-hidden="true"></i>Permanent blacklist</span>
+                    </div>
+                        <div class="bl-account"><span><i class="bi bi-discord me-2" aria-hidden="true"></i><span class="visually-hidden">Discord: </span>blazegodfire1</span><span class="id">ID 928726982110359653</span></div>
+                        <div class="bl-account"><span><i class="bi bi-controller me-2" aria-hidden="true"></i><span class="visually-hidden">Roblox: </span>blazegodfire1</span><span class="id">ID 1288343332</span></div>
+                </li>
+                <li>
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <h2 class="h6 fw-bold mb-0">Baller (Red)</h2>
+                        <span class="penalty penalty-permban"><i class="bi bi-ban" aria-hidden="true"></i>Permanent blacklist</span>
+                    </div>
+                        <div class="bl-account"><span><i class="bi bi-discord me-2" aria-hidden="true"></i><span class="visually-hidden">Discord: </span>baller0419</span><span class="id">ID 201833298031280128</span></div>
+                        <div class="bl-account"><span><i class="bi bi-controller me-2" aria-hidden="true"></i><span class="visually-hidden">Roblox: </span>reddiamondshield</span><span class="id">ID 93443905</span></div>
+                </li>
+                <li>
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <h2 class="h6 fw-bold mb-0">Aviax</h2>
+                        <span class="penalty penalty-permban"><i class="bi bi-ban" aria-hidden="true"></i>Permanent blacklist</span>
+                    </div>
+                        <div class="bl-account"><span><i class="bi bi-discord me-2" aria-hidden="true"></i><span class="visually-hidden">Discord: </span>imperialorange</span><span class="id">ID 891318422225428541</span></div>
+                        <div class="bl-account"><span><i class="bi bi-controller me-2" aria-hidden="true"></i><span class="visually-hidden">Roblox: </span>XxHunterxX907</span><span class="id">ID 1669558505</span></div>
+                </li>
+                <li>
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <h2 class="h6 fw-bold mb-0">Zephira</h2>
+                        <span class="penalty penalty-permban"><i class="bi bi-ban" aria-hidden="true"></i>Permanent blacklist</span>
+                    </div>
+                        <div class="bl-account"><span><i class="bi bi-discord me-2" aria-hidden="true"></i><span class="visually-hidden">Discord: </span>zeph.ira</span><span class="id">ID 1347604184308125828</span></div>
+                        <div class="bl-account"><span><i class="bi bi-controller me-2" aria-hidden="true"></i><span class="visually-hidden">Roblox: </span><span class="text-body-secondary">Unknown</span></span><span class="id">ID unknown</span></div>
+                </li>
+                <li>
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <h2 class="h6 fw-bold mb-0">Tguy</h2>
+                        <span class="penalty penalty-permban"><i class="bi bi-ban" aria-hidden="true"></i>Permanent blacklist</span>
+                    </div>
+                        <div class="bl-account"><span><i class="bi bi-discord me-2" aria-hidden="true"></i><span class="visually-hidden">Discord: </span>tguy863</span><span class="id">ID 1177692012569448569</span></div>
+                        <div class="bl-account"><span><i class="bi bi-controller me-2" aria-hidden="true"></i><span class="visually-hidden">Roblox: </span><span class="text-body-secondary">Unknown</span></span><span class="id">ID unknown</span></div>
+                </li>
+            </ol>
+
+            <div class="pt-3 mt-2 border-top small text-body-secondary">
+                <a href="https://discord.gg/D3WfTrus5k" rel="noopener noreferrer" target="_blank"><i class="bi bi-discord me-1" aria-hidden="true"></i>Join our server</a> for updates.
+            </div>
+        </article>
+    </div>
+</main>
+
+<footer class="site-footer">
+    <div class="container d-flex flex-wrap gap-2 justify-content-between">
+        <span>© 2026 BJodfuo</span>
+        <nav aria-label="Footer"><a href="/adonis/privacypolicy">Adonis privacy</a> · <a href="/adonis/termsofservice">Adonis terms</a></nav>
+    </div>
+</footer>
+
+<script src="/assets/vendor/bootstrap-5.3.9/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

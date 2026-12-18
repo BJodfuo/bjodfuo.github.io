@@ -1,437 +1,77 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bs-theme="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="google-site-verification" content="kJriOVomQSQIrqSk2iZINwE-P_TvZl9QMTF5xm8yarc" />
-    <title>BJodfuo | Roblox Projects</title>
-    <link rel="icon" type="image/png" href="logo.png">
-    <link href="css.css" rel="stylesheet" crossorigin="anonymous">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" crossorigin="anonymous">
-    <style>
-        body {
-            background-color: #0f111a;
-            color: #f8f9fa;
-            font-family: system-ui, -apple-system, sans-serif;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 3rem 0;
-        }
-        .projects-container {
-            max-width: 860px;
-            width: 100%;
-            padding: 0 1rem;
-        }
-        .project-card {
-            background-color: #161925;
-            border: 1px solid #23283d;
-            border-radius: 16px;
-            padding: 2.5rem;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
-            margin-bottom: 1.5rem;
-        }
-        .back-btn {
-            color: #7289da;
-            text-decoration: none;
-            font-size: 0.9rem;
-            display: inline-flex;
-            align-items: center;
-        }
-        .back-btn:hover { color: #ffffff; }
-        .badge-status {
-            background-color: #1f2336;
-            border: 1px solid #2d334d;
-            color: #7289da;
-            font-size: 0.75rem;
-            padding: 0.25rem 0.6rem;
-        }
-        .custom-btn {
-            background-color: #1f2336;
-            border: 1px solid #2d334d;
-            color: #f8f9fa;
-            transition: all 0.2s ease-in-out;
-            text-align: left;
-            display: flex;
-            align-items: center;
-            padding: 0.65rem 1rem;
-            font-size: 0.85rem;
-        }
-        .custom-btn:hover {
-            background-color: #2d334d;
-            border-color: #7289da;
-            color: #ffffff;
-            transform: translateY(-2px);
-        }
-        .btn-launch {
-            background-color: #00b06f;
-            border: 1px solid #00c27b;
-        }
-        .btn-launch:hover {
-            background-color: #00c27b;
-            border-color: #00e691;
-        }
-        .roblox-icon {
-            display: inline-block;
-            width: 18px;
-            height: 18px;
-            background-color: currentColor;
-            mask: url("https://upload.wikimedia.org/wikipedia/commons/3/3a/Roblox_player_icon_black.svg") no-repeat center / contain;
-            -webkit-mask: url("https://upload.wikimedia.org/wikipedia/commons/3/3a/Roblox_player_icon_black.svg") no-repeat center / contain;
-        }
-        .spec-list {
-            list-style: none;
-            padding-left: 0;
-            margin-bottom: 0;
-        }
-        .spec-list li {
-            padding: 0.45rem 0;
-            border-bottom: 1px solid #1f2336;
-            font-size: 0.85rem;
-            display: flex;
-            justify-content: space-between;
-        }
-        .spec-list li:last-child { border-bottom: none; }
-        .game-header-area { display: flex; gap: 1rem; align-items: center; }
-        .game-icon-frame {
-            width: 64px;
-            height: 64px;
-            border-radius: 12px;
-            background-color: #1f2336;
-            border: 1px solid #2d334d;
-            object-fit: cover;
-        }
-        .carousel-container {
-            border-radius: 10px;
-            overflow: hidden;
-            border: 1px solid #2d334d;
-            background-color: #0f111a;
-            aspect-ratio: 16/9;
-        }
-        .carousel-inner, .carousel-item {
-            height: 100%;
-            width: 100%;
-        }
-        .desc-scroll-box {
-            max-height: 90px;
-            overflow-y: hidden;
-            transition: max-height 0.3s ease;
-            position: relative;
-        }
-        .desc-scroll-box.expanded {
-            max-height: 400px;
-            overflow-y: auto;
-        }
-        .toggle-desc-btn {
-            background: none;
-            border: none;
-            color: #7289da;
-            font-size: 0.8rem;
-            padding: 0;
-            margin-top: 0.25rem;
-            cursor: pointer;
-        }
-        .toggle-desc-btn:hover { text-decoration: underline; }
-        .loading-screen {
-            text-align: center;
-            padding: 3rem;
-            color: #4e5569;
-        }
-        .load-more-btn {
-            background-color: #161925;
-            border: 1px solid #23283d;
-            color: #7289da;
-            padding: 0.75rem 2rem;
-            border-radius: 12px;
-            font-weight: 600;
-            transition: all 0.2s ease;
-        }
-        .load-more-btn:hover {
-            background-color: #1f2336;
-            border-color: #7289da;
-            color: #ffffff;
-        }
-        .footer-copyright { color: #4e5569; font-size: 0.8rem; }
-        .game-inline-stats {
-            font-size: 0.85rem;
-            color: #a3a7b5;
-            display: flex;
-            gap: 1rem;
-            align-items: center;
-        }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Images only from Roblox's thumbnail CDN; data comes from this site (/data/roblox-projects.json). -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://tr.rbxcdn.com; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>Roblox projects · BJodfuo</title>
+    <meta name="description" content="Roblox games by BJodfuo and Pew Studioz, with player counts, ratings and screenshots.">
+    <link rel="canonical" href="https://bjodfuo.github.io/roblox-projects">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BJodfuo">
+    <meta property="og:title" content="Roblox projects · BJodfuo">
+    <meta property="og:description" content="Roblox games by BJodfuo and Pew Studioz.">
+    <meta property="og:url" content="https://bjodfuo.github.io/roblox-projects">
+    <meta property="og:image" content="https://bjodfuo.github.io/assets/img/bjodfuo-og-600.jpg">
+    <meta name="theme-color" content="#0f111a">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
+    <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+    <link rel="preload" href="/data/roblox-projects.json" as="fetch" crossorigin="anonymous">
+    <link rel="stylesheet" href="/assets/vendor/bootstrap-5.3.9/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/assets/vendor/bootstrap-icons-1.13.2/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/assets/css/site.css">
 </head>
 <body>
+<a class="skip-link visually-hidden-focusable" href="#main">Skip to content</a>
 
-<div class="projects-container d-flex flex-column gap-3">
-    <div class="text-start">
-        <a href="/" class="back-btn"><i class="bi bi-arrow-left me-2"></i> Back to profile</a>
-    </div>
-
-    <div id="games-root">
-        <div class="loading-screen">
-            <div class="spinner-border text-primary mb-2" role="status"></div>
-            <p class="font-monospace small text-uppercase tracking-wider">Syncing Pew Studioz Environment...</p>
+<header class="site-header">
+    <nav class="navbar navbar-expand-sm container" aria-label="Site">
+        <a class="navbar-brand" href="/"><img src="/assets/img/bjodfuo-avatar-192.png" width="28" height="28" alt="">BJodfuo</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#site-nav" aria-controls="site-nav" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+        <div class="collapse navbar-collapse" id="site-nav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="/roblox-projects" aria-current="page">Projects</a></li>
+                <li class="nav-item"><a class="nav-link" href="/adonis/">Adonis</a></li>
+                <li class="nav-item"><a class="nav-link" href="/guidelines">Guidelines</a></li>
+            </ul>
         </div>
+    </nav>
+</header>
+
+<main id="main" class="site-main">
+    <div class="container wide">
+        <div class="mb-4">
+            <h1 class="h2 fw-bold mb-1">Roblox projects</h1>
+            <p class="text-body-secondary mb-0">Games from <span id="projects-group">Pew Studioz</span>, sorted by players online. <span id="projects-updated"></span></p>
+        </div>
+
+        <p id="projects-status" class="site-card text-body-secondary" role="status" aria-live="polite">
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Loading projects…
+        </p>
+        <noscript><p class="site-card">Turn on JavaScript to see the project list, or open the community page below.</p></noscript>
+
+        <div id="projects"></div>
+
+        <div class="text-center my-3">
+            <button type="button" id="projects-more" class="btn btn-outline-primary px-4" hidden>Load more projects</button>
+        </div>
+
+        <p class="text-center small text-body-secondary">
+            <a href="https://www.roblox.com/groups/5661840" rel="noopener noreferrer" target="_blank"><i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>All games on the Roblox community page</a>
+        </p>
     </div>
+</main>
 
-    <div id="pagination-controls" class="text-center d-none my-3">
-        <button id="btn-load-more" class="btn load-more-btn">Load More Projects</button>
+<footer class="site-footer">
+    <div class="container d-flex flex-wrap gap-2 justify-content-between">
+        <span>© 2026 BJodfuo · Game data from Roblox’s public APIs, refreshed daily</span>
+        <nav aria-label="Footer"><a href="/adonis/privacypolicy">Adonis privacy</a> · <a href="/adonis/termsofservice">Adonis terms</a></nav>
     </div>
+</footer>
 
-    <div class="text-center footer-copyright mt-2">© 2026 BJodfuo • Supported by RoProxy</div>
-</div>
-
-<script src="starterscripts.js" crossorigin="anonymous"></script>
-<script>
-    document.addEventListener("DOMContentLoaded", async () => {
-        const GROUP_ID = 5661840;
-        const CARDS_PER_PAGE = 3; 
-
-        const root = document.getElementById("games-root");
-        const paginationWrapper = document.getElementById("pagination-controls");
-        const loadMoreBtn = document.getElementById("btn-load-more");
-
-        let masterGamesList = [];
-        let loadedCount = 0;
-        let iconsMap = {};
-        let thumbsMap = {};
-        let votesMap = {};
-
-        const formatNum = (val) => (val !== undefined && val !== null) ? val.toLocaleString() : "0";
-        const formatDate = (val) => val ? new Date(val).toLocaleDateString() : "-";
-        const formatDesc = (str) => str ? str.replace(/(?:\r\n|\r|\n)/g, '<br>') : "No description provided.";
-
-        // Fetches votes for each experience individually using parallel requests
-        async function fetchVotesForGames(universeIds) {
-            const votePromises = universeIds.map(async (id) => {
-                try {
-                    const res = await fetch(`https://games.roproxy.com/v1/games/${id}/votes`);
-                    if (!res.ok) return;
-
-                    const contentType = res.headers.get("content-type");
-                    if (contentType && contentType.includes("application/json")) {
-                        const data = await res.json();
-                        votesMap[id] = data; // Maps directly by universeId
-                    }
-                } catch (e) {
-                    console.warn(`Failed to fetch votes for universe ${id}:`, e);
-                }
-            });
-
-            await Promise.allSettled(votePromises);
-        }
-
-        function renderNextChunk() {
-            const nextIndex = loadedCount + CARDS_PER_PAGE;
-            const chunk = masterGamesList.slice(loadedCount, nextIndex);
-
-            chunk.forEach(game => {
-                const iconObj = iconsMap[game.id];
-                const screenshots = thumbsMap[game.id] || [];
-                
-                const voteData = votesMap[game.id];
-                const votesAvailable = voteData !== undefined && voteData !== null;
-                const upvoteCount = votesAvailable ? (voteData.upVotes || 0) : 0;
-                const downvoteCount = votesAvailable ? (voteData.downVotes || 0) : 0;
-                
-                // Calculate percentage rating layout values
-                const totalVotes = upvoteCount + downvoteCount;
-                const ratingPercentage = totalVotes > 0 ? Math.round((upvoteCount / totalVotes) * 100) : null;
-                const dislikePercentage = totalVotes > 0 ? (100 - ratingPercentage) : 0;
-                const ratingDisplay = ratingPercentage !== null ? `${ratingPercentage}%` : "N/A";
-
-                const carouselId = `carousel_${game.id}`;
-                const iconUrl = iconObj?.imageUrl || "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
-
-                let carouselHTML = `
-                    <div class="carousel-item active">
-                        <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" class="d-block w-100 h-100" style="object-fit: cover;" alt="No Media Available">
-                    </div>`;
-                
-                if (screenshots.length > 0) {
-                    carouselHTML = screenshots.map((imgUrl, idx) => `
-                        <div class="carousel-item ${idx === 0 ? 'active' : ''}">
-                            <img src="${imgUrl}" class="d-block w-100 h-100" style="object-fit: cover;" alt="Game Asset Slide">
-                        </div>
-                    `).join('');
-                }
-
-                const cardHTML = `
-                    <div class="project-card">
-                        <div class="d-flex justify-content-between align-items-start mb-4">
-                            <div class="game-header-area">
-                                <img src="${iconUrl}" class="game-icon-frame" alt="${game.name || 'Game'} Icon">
-                                <div>
-                                    <h2 class="fw-bold mb-0">${game.name || 'Unnamed Project'}</h2>
-                                    <div class="game-inline-stats mt-1">
-                                        <span class="text-success fw-bold"><i class="bi bi-people-fill me-1"></i>${formatNum(game.playing)} active</span>
-                                        <span>•</span>
-                                        <span><i class="bi bi-eye-fill me-1"></i>${formatNum(game.visits)} visits</span>
-                                    </div>
-                                </div>
-                            </div>
-                            ${game.playing > 5 ? `<span class="badge badge-status rounded-pill font-monospace" style="color: #ff4a4a; border-color: #ff4a4a;">POPULAR</span>` : ''}
-                        </div>
-
-                        <div class="row g-4">
-                            <div class="col-md-7">
-                                <div id="${carouselId}" class="carousel slide carousel-container mb-3" data-bs-ride="carousel">
-                                    <div class="carousel-inner">${carouselHTML}</div>
-                                    <button class="carousel-control-prev" type="button" data-bs-target="#${carouselId}" data-bs-slide="prev">
-                                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                                    </button>
-                                    <button class="carousel-control-next" type="button" data-bs-target="#${carouselId}" data-bs-slide="next">
-                                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                                    </button>
-                                </div>
-                                <h6 class="font-monospace small text-uppercase text-secondary tracking-wider mb-2">Project Description</h6>
-                                <div class="desc-scroll-box" id="desc_box_${game.id}">
-                                    <p class="small text-secondary mb-0">${formatDesc(game.description)}</p>
-                                </div>
-                                <button class="toggle-desc-btn" onclick="toggleDescription(${game.id}, this)">Read More</button>
-                            </div>
-
-                            <div class="col-md-5 d-flex flex-column justify-content-between">
-                                <div>
-                                    <h6 class="font-monospace small text-uppercase text-secondary tracking-wider mb-2">Live Environment Analytics</h6>
-                                    <ul class="spec-list text-light mb-3">
-                                        
-                                        
-                                        <li class="flex-column align-items-stretch gap-1">
-                                            <div class="d-flex justify-content-between w-100">
-                                                <span class="text-secondary"><i class="bi bi-bar-chart"></i> Rating:</span>
-                                                <span class="text-light">${ratingDisplay}</span>
-                                            </div>
-                                            <div class="progress my-1" style="height: 6px; background-color: #1f2336; border-radius: 4px;">
-                                                <div class="progress-bar bg-success" role="progressbar" style="width: ${ratingPercentage !== null ? ratingPercentage : 0}%" aria-valuenow="${ratingPercentage !== null ? ratingPercentage : 0}" aria-valuemin="0" aria-valuemax="100"></div>
-                                                <div class="progress-bar bg-danger" role="progressbar" style="width: ${ratingPercentage !== null ? dislikePercentage : 0}%" aria-valuenow="${ratingPercentage !== null ? dislikePercentage : 0}" aria-valuemin="0" aria-valuemax="100"></div>
-                                            </div>
-                                            <div class="d-flex justify-content-between w-100" style="font-size: 0.75rem;">
-                                                <span class="text-success"><span class="me-1"><i class="bi bi-hand-thumbs-up-fill"></i></span>${formatNum(upvoteCount)}</span>
-                                                <span class="text-danger"><span class="me-1"><i class="bi bi-hand-thumbs-down-fill"></i></span>${formatNum(downvoteCount)}</span>
-                                            </div>
-                                        </li>
-
-                                        <li><span class="text-secondary"><i class="bi bi-star"></i> Favorites:</span> <span>${formatNum(game.favoritedCount)}</span></li>
-
-                                        <li><span class="text-secondary"><i class="bi bi-calendar-date"></i> Created:</span> <span>${formatDate(game.created)}</span></li>
-                                        <li><span class="text-secondary"><i class="bi bi-clock"></i> Last Updated:</span> <span>${formatDate(game.updated)}</span></li>
-                                    </ul>
-                                </div>
-
-                                <div class="d-flex flex-column gap-2 mt-2">
-                                    <a href="roblox://placeId=${game.rootPlaceId}" class="btn custom-btn btn-launch rounded-3 w-100">
-                                        <span class="roblox-icon me-3"></span>Direct Launch
-                                    </a>
-                                    <a href="https://www.roblox.com/games/${game.rootPlaceId}" target="_blank" class="btn custom-btn rounded-3 w-100">
-                                       <i class="bi bi-window me-3 fs-6"></i> Game Page
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                `;
-
-                root.insertAdjacentHTML('beforeend', cardHTML);
-                
-                const cEl = document.getElementById(carouselId);
-                if (cEl && screenshots.length > 1) {
-                    new bootstrap.Carousel(cEl, {
-                        interval: 4000,
-                        ride: 'carousel'
-                    });
-                }
-            });
-            
-            loadedCount = nextIndex;
-            if (loadedCount >= masterGamesList.length) {
-                paginationWrapper.classList.add("d-none");
-            } else {
-                paginationWrapper.classList.remove("d-none");
-            }
-        }
-
-        try {
-            const groupRes = await fetch("https://games.roproxy.com/v2/groups/" + GROUP_ID + "/gamesV2?accessFilter=2&sortOrder=Desc&limit=100");
-            const groupData = await groupRes.json();
-
-            if (!groupData.data || groupData.data.length === 0) {
-                root.innerHTML = `<div class="text-center text-secondary py-5">No public experiences found for this studio.</div>`;
-                return;
-            }
-
-            const rawUniverseIds = groupData.data.map(g => g.id).join(",");
-
-            const detailedRes = await fetch(`https://games.roproxy.com/v1/games?universeIds=${rawUniverseIds}`);
-            const detailedData = await detailedRes.json();
-
-            if (!detailedData.data || detailedData.data.length === 0) {
-                root.innerHTML = `<div class="text-center text-secondary py-5">Failed loading detailed telemetry definitions.</div>`;
-                return;
-            }
-
-            masterGamesList = detailedData.data.sort((a, b) => {
-                if ((b.playing || 0) !== (a.playing || 0)) {
-                    return (b.playing || 0) - (a.playing || 0);
-                }
-                return (b.visits || 0) - (a.visits || 0);
-            });
-
-            const sortedUniverseIdList = masterGamesList.map(g => g.id);
-            const sortedUniverseIds = sortedUniverseIdList.join(",");
-
-            // Fetch icons, thumbnails, and individual votes in parallel cleanly
-            const results = await Promise.allSettled([
-                fetch(`https://thumbnails.roproxy.com/v1/games/icons?universeIds=${sortedUniverseIds}&returnPolicy=PlaceHolder&size=150x150&format=Png&isCircular=false`),
-                fetch(`https://thumbnails.roproxy.com/v1/games/multiget/thumbnails?universeIds=${sortedUniverseIds}&size=768x432&format=Png&isCircular=false&countPerUniverse=10`),
-                fetchVotesForGames(sortedUniverseIdList) 
-            ]);
-
-            // Safely parse Icons
-            if (results[0].status === "fulfilled" && results[0].value.ok) {
-                const iconsData = await results[0].value.json();
-                iconsData.data?.forEach(i => { iconsMap[i.targetId] = i; });
-            }
-
-            // Safely parse Thumbnails
-            if (results[1].status === "fulfilled" && results[1].value.ok) {
-                const thumbsData = await results[1].value.json();
-                thumbsData.data?.forEach(t => {
-                    const targetUid = t.targetId || t.universeId;
-                    if (targetUid) {
-                        if (!thumbsMap[targetUid]) thumbsMap[targetUid] = [];
-                        if (t.thumbnails && t.thumbnails.length > 0) {
-                            t.thumbnails.forEach(thumbItem => {
-                                if (thumbItem.imageUrl) thumbsMap[targetUid].push(thumbItem.imageUrl);
-                            });
-                        }
-                    }
-                });
-            }
-
-            root.innerHTML = "";
-            renderNextChunk();
-
-            loadMoreBtn.addEventListener("click", renderNextChunk);
-
-        } catch (err) {
-            console.error("Studio processing failure:", err);
-            root.innerHTML = `<div class="text-center text-danger py-5">System connectivity failure resolving environment metadata streams.</div>`;
-        }
-    });
-
-    window.toggleDescription = function(gameId, buttonElement) {
-        const targetBox = document.getElementById(`desc_box_${gameId}`);
-        if (targetBox.classList.contains("expanded")) {
-            targetBox.classList.remove("expanded");
-            buttonElement.textContent = "Read More";
-        } else {
-            targetBox.classList.add("expanded");
-            buttonElement.textContent = "Read Less";
-        }
-    }
-</script>
+<script src="/assets/vendor/bootstrap-5.3.9/js/bootstrap.bundle.min.js"></script>
+<script src="/assets/js/roblox-projects.js"></script>
 </body>
 </html>
