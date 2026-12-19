@@ -276,3 +276,54 @@ mark { padding: 0 .1em; background: color-mix(in srgb, var(--adn-warning) 45%, t
 .adn-file-preview { display: flex; align-items: center; gap: 8px; width: 210px; padding: 6px; border: 1px solid var(--adn-border); border-radius: 8px; background: var(--adn-surface); }
 .adn-file-preview img, .adn-file-preview > .bi { flex: 0 0 40px; width: 40px; height: 40px; object-fit: cover; border-radius: 6px; font-size: 1.6rem; text-align: center; }
 .adn-file-preview > div { flex: 1; min-width: 0; }
+
+/* ---------- Ko-fi supporter gems (economy leaderboard) ----------
+   --gem-h/-l/-c/-d (highlight, light, core, deep) are set per row by
+   views/economy.js through the CSSOM (inline style attributes are
+   blocked by the CSP). Name colours are mixed toward white (dark theme)
+   or black (light theme) so very light and very dark gems stay legible. */
+.adn-name-line { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.adn-name-line > .text-truncate { min-width: 0; }
+.adn-supporter-row { --gem-accent: var(--gem-c, transparent); --gem-glow: var(--gem-l, transparent); }
+.adn-supporter-row td { background-color: color-mix(in srgb, var(--gem-c, transparent) 7%, transparent); }
+.adn-supporter-row td:first-child { box-shadow: inset 3px 0 0 var(--gem-accent), inset 0 0 0 9999px var(--bs-table-bg-state, var(--bs-table-bg-type, var(--bs-table-accent-bg))); }
+[data-bs-theme="dark"] .adn-supporter-row {
+    --gem-name-1: color-mix(in oklab, var(--gem-h) 80%, white);
+    --gem-name-2: color-mix(in oklab, var(--gem-l) 75%, white);
+    --gem-name-3: color-mix(in oklab, var(--gem-c) 70%, white);
+}
+[data-bs-theme="light"] .adn-supporter-row {
+    --gem-name-1: color-mix(in oklab, var(--gem-l) 60%, black);
+    --gem-name-2: color-mix(in oklab, var(--gem-c) 60%, black);
+    --gem-name-3: color-mix(in oklab, var(--gem-d) 65%, black);
+}
+/* Where supported, clamp lightness instead: bright gems keep their exact colour, only
+   too-dark (dark theme) or too-light (light theme) stops are adjusted. */
+@supports (color: oklch(from red l c h)) {
+    [data-bs-theme="dark"] .adn-supporter-row {
+        --gem-accent: oklch(from var(--gem-c) max(l, .55) c h);
+        --gem-glow: oklch(from var(--gem-l) max(l, .75) c h);
+        --gem-name-1: oklch(from var(--gem-h) max(l, .8) c h);
+        --gem-name-2: oklch(from var(--gem-l) max(l, .76) c h);
+        --gem-name-3: oklch(from var(--gem-c) max(l, .72) c h);
+    }
+    [data-bs-theme="light"] .adn-supporter-row {
+        --gem-accent: oklch(from var(--gem-c) min(l, .7) c h);
+        --gem-name-1: oklch(from var(--gem-l) min(l, .52) c h);
+        --gem-name-2: oklch(from var(--gem-c) min(l, .48) c h);
+        --gem-name-3: oklch(from var(--gem-d) min(l, .44) c h);
+    }
+}
+.adn-gem-name { background: linear-gradient(90deg, var(--gem-name-1), var(--gem-name-2), var(--gem-name-3)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.adn-gem { position: relative; display: inline-block; flex: none; width: 18px; height: 18px; }
+.adn-gem img { display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 3px color-mix(in srgb, var(--gem-glow, transparent) 60%, transparent)); }
+.adn-gem.no-icon::before { content: ""; position: absolute; inset: 1px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: linear-gradient(135deg, var(--gem-h), var(--gem-l) 35%, var(--gem-c) 65%, var(--gem-d)); }
+.adn-gem.is-shimmer::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    background: linear-gradient(120deg, transparent 35%, rgba(255, 255, 255, .85) 50%, transparent 65%) no-repeat;
+    background-size: 250% 100%;
+    animation: adn-gem-shimmer 2.8s ease-in-out infinite;
+}
+@keyframes adn-gem-shimmer { 0% { background-position: 130% 0; } 45%, 100% { background-position: -30% 0; } }
+@media (prefers-reduced-motion: reduce) { .adn-gem.is-shimmer::after { animation: none; display: none; } }

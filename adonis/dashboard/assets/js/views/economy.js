@@ -12,10 +12,29 @@ import {
 } from '../ui.js';
 
 const DAY_MS = 86_400_000;
+const HEX = /^#[0-9a-f]{6}$/i;
 
-const userCell = (u, id) => html`<div class="d-flex align-items-center gap-2">
+/** Ko-fi supporter gem, shown to the left of the name (CSS diamond if the emoji URL is missing). */
+const gemBadge = (s) => (s?.gem ? html`<span class="adn-gem${s.shimmer ? ' is-shimmer' : ''}${s.gem.iconUrl ? '' : ' no-icon'}" title="${s.gem.name} · Ko-fi supporter">${s.gem.iconUrl ? html`<img src="${s.gem.iconUrl}" alt="${s.gem.name}" loading="lazy">` : ''}</span>` : '');
+
+const userCell = (u, id, s = null) => html`<div class="d-flex align-items-center gap-2">
     ${u?.avatar ? html`<img src="${u.avatar}" class="adn-avatar" alt="" loading="lazy">` : html`<span class="adn-avatar d-inline-block"></span>`}
-    <div class="text-truncate"><div class="fw-semibold text-truncate">${u?.displayName || 'Unknown user'}</div><div class="adn-id">${u?.username ? `@${u.username} · ` : ''}${id}</div></div></div>`;
+    <div class="text-truncate"><div class="fw-semibold adn-name-line">${gemBadge(s)}<span class="text-truncate${s?.gradientName ? ' adn-gem-name' : ''}">${u?.displayName || 'Unknown user'}</span></div><div class="adn-id">${u?.username ? `@${u.username} · ` : ''}${id}</div></div></div>`;
+
+/**
+ * Per-row gem colours. Set through the CSSOM because the dashboard CSP
+ * (style-src 'self') blocks inline style attributes.
+ */
+function applyGemPalettes(body, rows) {
+    const palettes = new Map(rows.filter(r => r.supporter?.gem?.palette).map(r => [r.userId, r.supporter.gem.palette]));
+    for (const tr of body.querySelectorAll('tr.adn-supporter-row')) {
+        const p = palettes.get(tr.dataset.id);
+        if (!p) continue;
+        for (const [k, v] of [['h', p.highlight], ['l', p.light], ['c', p.core], ['d', p.deep]]) {
+            if (HEX.test(v)) tr.style.setProperty(`--gem-${k}`, v);
+        }
+    }
+}
 
 export default {
     title: 'Economy',
@@ -64,13 +83,14 @@ export default {
             const limit = $('#lb-limit', el).value;
             try {
                 rows = await api.get(`/economy/leaderboard?limit=${limit}${fresh ? '&fresh=1' : ''}`);
-                render(body, html`${rows.map(r => html`<tr class="is-link ${r.userId === userId ? 'table-active' : ''}" data-id="${r.userId}" tabindex="0">
+                render(body, html`${rows.map(r => html`<tr class="is-link ${r.userId === userId ? 'table-active' : ''} ${r.supporter ? 'adn-supporter-row' : ''}" data-id="${r.userId}" tabindex="0">
                     <td class="num fw-semibold">${r.rank <= 3 ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}</td>
-                    <td>${userCell(r.user, r.userId)}</td>
+                    <td>${userCell(r.user, r.userId, r.supporter)}</td>
                     <td class="num fw-semibold">${fmtNum(r.aura)}</td>
                     <td class="num d-none d-md-table-cell">${fmtNum(r.totalEarned)}</td>
                     <td class="num d-none d-md-table-cell">${fmtNum(r.totalSpent)}</td>
                     <td class="num d-none d-lg-table-cell">${r.dailyStreak ? `🔥 ${r.dailyStreak}` : '—'}</td></tr>`)}`);
+                applyGemPalettes(body, rows);
                 if (!rows.length) render($('#lb-empty', el), emptyState('gem', 'No one has any aura yet.'));
                 $('#lb-meta', el).textContent = `Loaded ${timeAgo(Date.now())} · cached on the server for up to 60s to save Firebase reads.`;
                 applyFilter();
@@ -86,7 +106,7 @@ export default {
         body.addEventListener('keydown', (e) => { if (e.key === 'Enter') open(e.target.closest('tr')); });
         $('#lb-limit', el).addEventListener('change', () => loadBoard());
         $('#lb-refresh', el).addEventListener('click', (e) => withBusy(e.currentTarget, () => loadBoard(true)));
-        $('#lb-export', el).addEventListener('click', () => downloadJson(`adonis-leaderboard-${stamp()}.json`, rows.map(({ user, ...r }) => ({ ...r, username: user?.username || null }))));
+        $('#lb-export', el).addEventListener('click', () => downloadJson(`adonis-leaderboard-${stamp()}.json`, rows.map(({ user, supporter, ...r }) => ({ ...r, username: user?.username || null, gem: supporter?.gem?.id || null }))));
         $('#ec-lookup', el).addEventListener('submit', (e) => {
             e.preventDefault();
             const id = $('#ec-user', el).value.trim();
@@ -129,6 +149,7 @@ async function loadProfile(el, userId, onChange, fresh = false) {
                     <dt class="col-5 fw-normal text-body-secondary">Daily streak</dt><dd class="col-7">${p.dailyStreak ? `🔥 ${p.dailyStreak}` : '—'} · next daily ${untilText(nextDaily)}</dd>
                     <dt class="col-5 fw-normal text-body-secondary">/work</dt><dd class="col-7">${untilText(p.workCooldown)}</dd>
                     <dt class="col-5 fw-normal text-body-secondary">/crime</dt><dd class="col-7">${untilText(p.crimeCooldown)}</dd>
+                    <dt class="col-5 fw-normal text-body-secondary">Ko-fi supporter</dt><dd class="col-7">${p.supporter ? html`<span class="d-inline-flex align-items-center gap-1">${p.supporter.gem?.iconUrl ? html`<img src="${p.supporter.gem.iconUrl}" class="adn-emoji" alt="">` : ''}${p.supporter.tierLabel}${p.supporter.gem ? ` · ${p.supporter.gem.name}` : ''}</span><div class="small text-body-secondary">${[p.supporter.isSubscriber ? `subscribed${p.supporter.subscriptionExpiresAt ? `, renews by ${fmtDate(p.supporter.subscriptionExpiresAt)}` : ''}` : null, p.supporter.totalDonated ? `${p.supporter.totalDonated} ${p.supporter.currency || ''} donated`.trim() : null].filter(Boolean).join(' · ')}</div>` : '—'}</dd>
                     <dt class="col-5 fw-normal text-body-secondary">Last update</dt><dd class="col-7">${fmtDate(p.updatedAt)}</dd>
                 </dl>
                 <form id="pf-adjust" class="mb-2" novalidate>
