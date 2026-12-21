@@ -18,7 +18,7 @@ import { mountChat } from './chat.js';
 import { mountAudit } from './audit.js';
 
 const TABS = [['settings', 'gear', 'Settings'], ['chat', 'chat-dots', 'Chat as Adonis'], ['shop', 'bag', 'Role shop'], ['moderation', 'shield-check', 'Moderation'], ['audit', 'journal-text', 'Audit log'], ['json', 'braces', 'Raw JSON']];
-const EDITABLE_KEYS = ['aiAutoReply', 'aiModerationLogChannel', 'tone', 'expressions', 'announcements', 'confession', 'counting', 'oneWordStory'];
+const EDITABLE_KEYS = ['aiAutoReply', 'aiModerationLogChannel', 'tone', 'expressions', 'announcements', 'autoKickNoAvatar', 'confession', 'counting', 'oneWordStory'];
 const MAX_CUSTOM_TONE = 500;
 const TONES = [
     ['default', 'Default', 'Adonis’ normal confident, witty personality.'],
@@ -49,6 +49,7 @@ function editableConfig(c) {
         tone: { profile: c.tone.profile, custom: c.tone.custom },
         expressions: { ...c.expressions },
         announcements: { channelId: c.announcements.channelId },
+        autoKickNoAvatar: c.autoKickNoAvatar === true,
         confession: { confessionChannel: c.confession.confessionChannel, confessionLogChannel: c.confession.confessionLogChannel, allowAttachments: c.confession.allowAttachments },
         counting: c.counting ? { channelId: c.counting.channelId, allowMath: c.counting.allowMath } : null,
         oneWordStory: c.oneWordStory ? { channelId: c.oneWordStory.channelId } : null
@@ -151,6 +152,10 @@ async function mountSettings(el, guildId, { detail, config }) {
                         <label class="form-label small" for="st-modlog">Moderation log channel</label>
                         <select class="form-select form-select-sm" id="st-modlog" name="aiModerationLogChannel">${channelOptions(ch, cfg.aiModerationLogChannel)}</select>
                         <div class="form-text">AI moderation and dashboard moderation actions are logged here.</div>
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <div><div class="fw-semibold">Auto-kick accounts without a profile picture</div><div class="small text-body-secondary">New members with no avatar get a DM explaining why, then are kicked. Bots are never kicked. Off by default.</div></div>
+                            <div class="form-check form-switch fs-5 mb-0"><input class="form-check-input" type="checkbox" role="switch" name="autoKickNoAvatar" aria-label="Auto-kick accounts without a profile picture" ${cfg.autoKickNoAvatar ? raw('checked') : ''}></div>
+                        </div>
                     </div>
                 </section>
             </div>
@@ -262,6 +267,7 @@ async function mountSettings(el, guildId, { detail, config }) {
         const patch = {};
         const v = (name) => f.elements[name];
         if (v('aiAutoReply').checked !== cfg.aiAutoReply) patch.aiAutoReply = v('aiAutoReply').checked;
+        if (v('autoKickNoAvatar').checked !== (cfg.autoKickNoAvatar === true)) patch.autoKickNoAvatar = v('autoKickNoAvatar').checked;
         if (v('aiModerationLogChannel').value !== (cfg.aiModerationLogChannel || '')) patch.aiModerationLogChannel = v('aiModerationLogChannel').value;
 
         const profile = f.querySelector('input[name="tone.profile"]:checked')?.value || 'default';

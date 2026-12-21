@@ -1,8 +1,9 @@
 // ============================================================
 // CHAT AS ADONIS — tab of the server page (#/guilds/<id>/chat)
 // ============================================================
-// Pick a channel, read its recent history (attachments, embeds, stickers),
-// and post as Adonis with text, an embed, files, emojis or a sticker.
+// Pick a channel, read its recent history (attachments, embeds, stickers,
+// reactions, polls), post as Adonis with text, an embed, files, emojis, a
+// sticker or a poll, react to any message as Adonis, and end Adonis' polls.
 // The API enforces who may post, the server's emoji/sticker toggles,
 // Adonis' channel permissions, mentions and rate limits on every send.
 // ============================================================
@@ -10,6 +11,7 @@
 import { api } from '../api.js';
 import { $, html, raw, render, toast, toastError, withBusy, confirmDialog, spinner, emptyState, errorState, createPoller, fmtDate } from '../ui.js';
 import { composerHtml, createComposer, messageHtml, paintEmbeds } from '../composer.js';
+import { emojiPickerHtml, createEmojiPicker } from '../emoji-picker.js';
 
 const PAGE = 50;
 
@@ -24,6 +26,9 @@ function channelOptions(channels, selected) {
     const opt = (c) => html`<option value="${c.id}" ${c.id === selected ? raw('selected') : ''}>${icon[c.type] || '#'}${c.name}${c.botCanSend ? '' : ' (Adonis can’t post)'}</option>`;
     return html`<option value="">Choose a channel…</option>${[...groups].map(([cat, list]) => (cat ? html`<optgroup label="${cat}">${list.map(opt)}</optgroup>` : list.map(opt)))}`;
 }
+
+/** What the poller compares to spot changes: edits, reactions and poll votes. */
+const messageSig = (m) => JSON.stringify([m.editedAt, m.reactions, m.poll?.answers?.map(a => a.votes), m.poll?.finalized]);
 
 function policyNote(expr) {
     if (!expr) return '';
@@ -53,6 +58,7 @@ export async function mountChat(el, guildId) {
                         <div class="form-check form-switch mb-0 small"><input class="form-check-input" type="checkbox" role="switch" id="ch-adonis-only"><label class="form-check-label" for="ch-adonis-only">Adonis only</label></div>
                         <button class="btn btn-sm btn-outline-secondary" id="ch-refresh" title="Refresh history" aria-label="Refresh history" data-busy-text="…"><i class="bi bi-arrow-clockwise"></i></button>
                     </div>
+                    ${emojiPickerHtml('ch-react', { caption: 'React as Adonis' })}
                     <div class="adn-chat-log" id="ch-log" aria-live="polite" aria-label="Message history">${emptyState('chat-dots', 'Pick a channel to see its recent messages.')}</div>
                 </section>
             </div>
@@ -60,7 +66,7 @@ export async function mountChat(el, guildId) {
                 <section class="adn-card" aria-labelledby="cm-h">
                     <div class="adn-card-head"><h2 id="cm-h"><i class="bi bi-send me-1"></i>Send as Adonis</h2></div>
                     <form class="adn-card-body" id="cm-form" novalidate>
-                        ${composerHtml('cm', { emojis: true, stickers: true, mentions: true, reply: true, placeholder: 'Message as Adonis…' })}
+                        ${composerHtml('cm', { emojis: true, stickers: true, polls: true, mentions: true, reply: true, placeholder: 'Message as Adonis…' })}
                         <div id="cm-policy"></div>
                         <div class="d-flex align-items-center gap-2 mt-3">
                             <span class="small text-body-secondary">Logged in this server’s audit log.</span>
@@ -80,6 +86,11 @@ export async function mountChat(el, guildId) {
     const select = $('#ch-channel', el);
     const sendBtn = $('#cm-send', el);
     const composer = createComposer(el, 'cm');
+    let reactTo = null; // message id the reaction picker is open for
+    const reactPicker = createEmojiPicker(el, 'ch-react', {
+        onPick: (pick) => { if (reactTo) addReaction(reactTo, pick.token); },
+        onClose: () => { reactTo = null; }
+    });
     el.addEventListener('composer:error', (e) => toast(e.detail, 'warning', { delay: 7000 }));
 
     const current = () => channels.find(c => c.id === channelId);
@@ -91,7 +102,7 @@ export async function mountChat(el, guildId) {
         const prevHeight = log.scrollHeight, prevTop = log.scrollTop;
         render(log, list.length
             ? html`${hasOlder ? html`<div class="text-center py-2"><button type="button" class="btn btn-sm btn-outline-secondary" id="ch-older" data-busy-text="Loading…">Load older messages</button></div>` : ''}
-                ${list.map(m => messageHtml(m, { reply: true, del: true }))}`
+                ${list.map(m => messageHtml(m, { reply: true, del: true, react: true, pollEnd: true }))}`
             : emptyState('chat', 'No messages to show in this channel.'));
         paintEmbeds(log);
         if (scroll === 'prepend') log.scrollTop = prevTop + (log.scrollHeight - prevHeight);
@@ -134,7 +145,7 @@ export async function mountChat(el, guildId) {
             for (const [id, m] of messages) if (m.createdAt >= oldest && !ids.has(id)) { messages.delete(id); changed = true; }
             for (const m of page) {
                 const prev = messages.get(m.id);
-                if (!prev || prev.editedAt !== m.editedAt) { messages.set(m.id, m); changed = true; }
+                if (!prev || messageSig(prev) !== messageSig(m)) { messages.set(m.id, m); changed = true; }
             }
             if (changed) drawLog({ scroll: 'auto' });
         } catch { /* banner/connection state already shows problems */ }
@@ -144,6 +155,7 @@ export async function mountChat(el, guildId) {
         try {
             expr = await api.get(`/guilds/${guildId}/expressions${channelId ? `?channelId=${channelId}` : ''}`);
             composer.setExpressions(expr);
+            reactPicker.setLibrary(expr);
             render($('#cm-policy', el), policyNote(expr));
         } catch (err) {
             render($('#cm-policy', el), html`<div class="small text-danger mt-2">${err.message}</div>`);
@@ -173,9 +185,31 @@ export async function mountChat(el, guildId) {
         channelId = id;
         if (id) sessionStorage.setItem(storeKey, id); else sessionStorage.removeItem(storeKey);
         composer.setReply(null);
+        reactPicker.close();
         syncSendState();
         if (!id) { render(log, emptyState('chat-dots', 'Pick a channel to see its recent messages.')); return; }
         await Promise.all([loadHistory(), loadExpressions()]);
+    }
+
+    // ----- reactions + polls -----
+    function replaceMessage(m) {
+        if (!m || m.channelId !== channelId) return;
+        messages.set(m.id, m);
+        drawLog({ scroll: 'auto' });
+    }
+
+    async function addReaction(messageId, token) {
+        try {
+            const res = await api.post(`/guilds/${guildId}/chat/${channelId}/${messageId}/reactions`, { emoji: token });
+            replaceMessage(res.message);
+        } catch (err) { toastError(err, 'No reaction added'); }
+    }
+
+    async function removeReaction(messageId, token) {
+        try {
+            const res = await api.del(`/guilds/${guildId}/chat/${channelId}/${messageId}/reactions?emoji=${encodeURIComponent(token)}`);
+            replaceMessage(res.message);
+        } catch (err) { toastError(err, 'Reaction not removed'); }
     }
 
     // ----- events -----
@@ -195,6 +229,36 @@ export async function mountChat(el, guildId) {
                     hasOlder = page.length >= PAGE;
                     drawLog({ scroll: 'prepend' });
                 } catch (err) { toastError(err); }
+            });
+            return;
+        }
+        const reactBtn = e.target.closest('[data-react]');
+        if (reactBtn) {
+            const m = messages.get(reactBtn.dataset.react);
+            reactTo = reactBtn.dataset.react;
+            reactPicker.open(`React as Adonis to ${m?.author?.name || 'this message'}`);
+            reactPicker.panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            return;
+        }
+        const chip = e.target.closest('[data-reaction]');
+        if (chip && !chip.disabled) {
+            const id = chip.closest('.adn-msg')?.dataset.id;
+            if (!id) return;
+            chip.disabled = true;
+            await (chip.classList.contains('is-me') ? removeReaction(id, chip.dataset.reaction) : addReaction(id, chip.dataset.reaction));
+            if (chip.isConnected) chip.disabled = false;
+            return;
+        }
+        const endBtn = e.target.closest('[data-end-poll]');
+        if (endBtn) {
+            if (!(await confirmDialog({ title: 'End this poll now?', body: 'Voting closes immediately and the results become final. This is logged.', confirmText: 'End poll' }))) return;
+            await withBusy(endBtn, async () => {
+                try {
+                    const res = await api.post(`/guilds/${guildId}/chat/${channelId}/${endBtn.dataset.endPoll}/poll/end`, {});
+                    replaceMessage(res.message);
+                    toast('Poll ended.', 'success');
+                    loadSendLog();
+                } catch (err) { toastError(err, 'Poll not ended'); }
             });
             return;
         }
@@ -225,8 +289,8 @@ export async function mountChat(el, guildId) {
                 const res = await api.post(`/guilds/${guildId}/chat`, body, { timeoutMs: 60_000 });
                 const notes = [];
                 if (res.stickerMode === 'image') notes.push('The sticker was sent as an image.');
-                if (res.emojiStripped) notes.push('External emojis this server does not allow were shown as :name:.');
-                toast(['Sent as Adonis.', ...notes].join(' '), notes.length ? 'warning' : 'success', { delay: notes.length ? 8000 : 4500 });
+                if (res.emojiStripped) notes.push('External emojis this server does not allow were shown as :name: (or left off poll answers).');
+                toast([body.poll ? 'Poll posted as Adonis.' : 'Sent as Adonis.', ...notes].join(' '), notes.length ? 'warning' : 'success', { delay: notes.length ? 8000 : 4500 });
                 composer.reset();
                 if (res.message?.channelId === channelId) { messages.set(res.message.id, res.message); drawLog(); }
                 loadSendLog();

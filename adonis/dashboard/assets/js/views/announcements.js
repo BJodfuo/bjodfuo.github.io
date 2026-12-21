@@ -37,7 +37,7 @@ export default {
                     <section class="adn-card" aria-labelledby="an-h">
                         <div class="adn-card-head"><h2 id="an-h"><i class="bi bi-megaphone me-1"></i>Compose</h2></div>
                         <form class="adn-card-body" id="an-form" novalidate>
-                            ${composerHtml('anc', { placeholder: 'What’s new with Adonis?' })}
+                            ${composerHtml('anc', { emojis: true, placeholder: 'What’s new with Adonis?' })}
                             <div class="d-flex flex-wrap gap-2 mt-3">
                                 <button type="button" class="btn btn-sm btn-outline-secondary" id="an-preview" data-busy-text="Checking…"><i class="bi bi-eye me-1"></i>Preview recipients</button>
                                 <button type="submit" class="btn btn-sm btn-danger ms-auto" id="an-send" data-busy-text="Starting…" disabled><i class="bi bi-send me-1"></i>Send</button>
@@ -61,6 +61,12 @@ export default {
 
         const composer = createComposer(el, 'anc', { onChange: () => { $('#an-send', el).disabled = true; } });
         el.addEventListener('composer:error', (e) => toast(e.detail, 'warning', { delay: 7000 }));
+        // Announcements reach many servers: offer only emojis that render everywhere
+        // (standard emojis + Adonis' own app emojis), not one server's custom emojis.
+        api.get('/dm/expressions').then(data => composer.setExpressions({
+            groups: (data.groups || []).filter(g => g.kind === 'app'),
+            emojis: (data.emojis || []).filter(e => e.group === 'app')
+        })).catch(() => { /* Unicode emojis still work */ });
         let previewCount = 0;
 
         async function loadTargets() {

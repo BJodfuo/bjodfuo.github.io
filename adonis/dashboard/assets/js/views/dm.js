@@ -39,7 +39,7 @@ export default {
                         <div class="adn-card-head"><h2 id="dmc-h"><i class="bi bi-send me-1"></i>Message</h2></div>
                         <form class="adn-card-body" id="dm-form" novalidate>
                             <div class="small mb-2" id="dm-to">To: <span class="text-body-secondary">nobody yet</span></div>
-                            ${composerHtml('dmc', { placeholder: 'Write a DM…' })}
+                            ${composerHtml('dmc', { emojis: true, placeholder: 'Write a DM…' })}
                             <div class="small text-body-secondary mt-2"><i class="bi bi-shield-check me-1"></i>Mentions never ping in DMs. Adonis adds nothing to your text.</div>
                             <div class="d-flex mt-3"><button type="submit" class="btn btn-adn btn-sm ms-auto" id="dm-send" data-busy-text="Sending…" disabled><i class="bi bi-send me-1"></i>Send DM</button></div>
                         </form>
@@ -55,6 +55,8 @@ export default {
         const log = $('#dm-log', el);
         const composer = createComposer(el, 'dmc');
         el.addEventListener('composer:error', (e) => toast(e.detail, 'warning', { delay: 7000 }));
+        // Every emoji Adonis can use works in DMs (its app emojis and every server's).
+        api.get('/dm/expressions').then(data => composer.setExpressions(data)).catch(() => { /* Unicode emojis still work */ });
 
         function drawConversation(messages) {
             render(log, messages.length ? html`${messages.map(m => messageHtml(m))}` : emptyState('chat', 'No messages with this user yet.'));

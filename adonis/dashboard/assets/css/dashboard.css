@@ -269,6 +269,46 @@ mark { padding: 0 .1em; background: color-mix(in srgb, var(--adn-warning) 45%, t
 .adn-pick:disabled { opacity: .35; cursor: not-allowed; }
 .adn-pick img { width: 28px; height: 28px; object-fit: contain; }
 .adn-picker-grid.is-stickers .adn-pick img { width: 68px; height: 68px; }
+/* emoji picker (Discord-style): category bar + scrolling sections */
+.adn-emoji-picker { display: flex; flex-direction: column; }
+.adn-emoji-picker[hidden] { display: none; }
+.adn-card > .adn-emoji-picker { margin: 8px 12px; }
+.adn-picker-cats { display: flex; gap: 2px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 4px; border-bottom: 1px solid var(--adn-border); scrollbar-width: thin; }
+.adn-picker-cats[hidden] { display: none; }
+.adn-cat { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--adn-muted); font-size: 1rem; }
+.adn-cat:hover, .adn-cat:focus-visible { background: var(--adn-accent-soft); color: var(--adn-accent); }
+.adn-cat img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; }
+.adn-cat-initial { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--adn-surface); border: 1px solid var(--adn-border); font-size: .7rem; font-weight: 700; }
+.adn-picker-scroll { position: relative; max-height: 280px; overflow-y: auto; overscroll-behavior: contain; }
+.adn-picker-scroll .adn-picker-grid { max-height: none; overflow: visible; }
+.adn-picker-sec + .adn-picker-sec { margin-top: 6px; }
+.adn-picker-h { position: sticky; top: 0; z-index: 1; margin: 0; padding: 4px 2px; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: var(--adn-muted); background: var(--adn-surface-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.adn-pick.is-unicode { font-size: 1.5rem; line-height: 1; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+.adn-picker-foot { min-height: 1.4em; margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--adn-border); font-size: .75rem; color: var(--adn-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.adn-emoji.is-unicode { display: inline-block; width: auto; height: auto; font-size: 1.15em; line-height: 1; vertical-align: -.1em; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+
+/* reactions under a message */
+.adn-reactions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.adn-reaction { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border: 1px solid var(--adn-border); border-radius: 8px; background: var(--adn-surface); font-size: .8rem; font-weight: 600; color: inherit; }
+.adn-reaction:hover:not(:disabled) { border-color: var(--adn-accent); }
+.adn-reaction.is-me { border-color: var(--adn-accent); background: var(--adn-accent-soft); color: var(--adn-accent); }
+.adn-reaction:disabled { cursor: default; opacity: 1; }
+.adn-reaction .adn-emoji { width: 1.1rem; height: 1.1rem; vertical-align: 0; }
+
+/* polls (history + builder) */
+.adn-poll { margin-top: 6px; padding: 10px 12px; max-width: 520px; border: 1px solid var(--adn-border); border-radius: 8px; background: var(--adn-surface); font-size: .85rem; }
+.adn-poll-answer { position: relative; display: flex; align-items: center; gap: 8px; margin-top: 4px; padding: 6px 10px; border: 1px solid var(--adn-border); border-radius: 6px; overflow: hidden; }
+.adn-poll-answer.is-winner { border-color: var(--adn-success); }
+.adn-poll-bar { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--adn-accent-soft); pointer-events: none; }
+.adn-poll-answer.is-winner .adn-poll-bar { background: color-mix(in srgb, var(--adn-success) 18%, transparent); }
+.adn-poll-label, .adn-poll-count { position: relative; }
+.adn-poll-label { display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
+.adn-poll-count { margin-left: auto; white-space: nowrap; color: var(--adn-muted); font-size: .78rem; }
+.adn-poll-edit { display: flex; flex-direction: column; gap: 6px; }
+.adn-poll-edit-row { display: flex; align-items: center; gap: 6px; }
+.adn-poll-emoji { flex: 0 0 34px; width: 34px; height: 31px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+.adn-poll-emoji .adn-emoji { width: 20px; height: 20px; vertical-align: 0; }
+
 .adn-embed-form { padding: 10px 12px; border: 1px solid var(--adn-border); border-radius: 10px; }
 .adn-embed-form legend { float: none; width: auto; margin-bottom: 4px; }
 .adn-file-list { display: flex; flex-wrap: wrap; gap: 8px; }
