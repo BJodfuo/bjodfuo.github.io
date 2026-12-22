@@ -9,7 +9,7 @@
 // anything else is shown as a link (the CSP blocks other image origins).
 // ============================================================
 
-import { $, $, html, raw, render, esc, fmtDate } from './ui.js';
+import { $, $$, html, raw, render, esc, fmtDate } from './ui.js';
 import { emojiPickerHtml, createEmojiPicker, emojiInline, customToken } from './emoji-picker.js';
 
 export const LIMITS = Object.freeze({ content: 2000, files: 4, totalBytes: 8 * 1024 * 1024, title: 256, description: 4096, footer: 2048, pollQuestion: 300, pollAnswer: 55, pollAnswers: 10 });
@@ -65,7 +65,7 @@ export const emojiToken = (e) => (e?.id ? customToken(e) : e?.name || '');
 function reactionsHtml(m, interactive) {
     if (!m.reactions?.length) return '';
     return html`<div class="adn-reactions">${m.reactions.map(r => html`<button type="button" class="adn-reaction ${r.me ? 'is-me' : ''}" data-reaction="${emojiToken(r)}" ${interactive ? '' : raw('disabled')}
-        title="${r.id ? `:${r.name}:` : r.name} · ${r.count}${r.me ? ' · Adonis reacted (click to remove)' : interactive ? ' · click to add Adonis' reaction' : ''}"
+        title="${r.id ? `:${r.name}:` : r.name} · ${r.count}${r.me ? ' · Adonis reacted (click to remove)' : interactive ? " · click to add Adonis' reaction" : ''}"
         aria-pressed="${r.me ? 'true' : 'false'}">${emojiInline(r)}<span>${r.count}</span></button>`)}</div>`;
 }
 
