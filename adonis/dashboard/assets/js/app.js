@@ -21,7 +21,7 @@ import { setMe, can, role, ROLE_LABELS } from './state.js';
 const ROUTES = [
     { re: /^\/overview$/, nav: 'overview', cap: 'globalControls', load: () => import('./views/overview.js') },
     { re: /^\/guilds$/, nav: 'guilds', cap: null, load: () => import('./views/guilds.js') },
-    { re: /^\/guilds\/(\d{17,20})(?:\/(settings|chat|shop|moderation|audit|json))?$/, keys: ['guildId', 'tab'], nav: 'guilds', cap: null, load: () => import('./views/guild.js') },
+    { re: /^\/guilds\/(\d{17,20})(?:\/(settings|levels|tickets|chat|shop|moderation|commands|workflows|automod|feeds|audit|json))?$/, keys: ['guildId', 'tab'], nav: 'guilds', cap: null, load: () => import('./views/guild.js') },
     { re: /^\/economy(?:\/(\d{17,20}))?$/, keys: ['userId'], nav: 'economy', cap: 'economyGlobal', load: () => import('./views/economy.js') },
     { re: /^\/dm$/, nav: 'dm', cap: 'dmSend', load: () => import('./views/dm.js') },
     { re: /^\/announcements$/, nav: 'announcements', cap: 'announcements', load: () => import('./views/announcements.js') },

@@ -9,7 +9,7 @@
 import { api } from '../api.js';
 import { $, html, render, fmtDate, timeAgo, spinner, emptyState, errorState, withBusy, bindTableFilter } from '../ui.js';
 
-const GUILD_FILTERS = [['', 'All actions'], ['chat.', 'Chat as Adonis'], ['config.', 'Settings'], ['shop.', 'Role shop'], ['moderation.', 'Moderation'], ['confession.', 'Confessions'], ['announcement.', 'Announcements']];
+const GUILD_FILTERS = [['', 'All actions'], ['chat.', 'Chat as Adonis'], ['config.', 'Settings'], ['levels.', 'Levels'], ['tickets.', 'Tickets'], ['shop.', 'Role shop'], ['moderation.', 'Moderation'], ['confession.', 'Confessions'], ['announcement.', 'Announcements']];
 const GLOBAL_FILTERS = [['', 'All actions'], ['dm.', 'DMs'], ['announcement.', 'Announcements'], ['bot.', 'Bot settings'], ['economy.', 'Economy'], ['backup.', 'Backup']];
 
 function table(rows) {

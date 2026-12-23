@@ -230,12 +230,37 @@ mark { padding: 0 .1em; background: color-mix(in srgb, var(--adn-warning) 45%, t
     *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
 
+/* The hidden attribute always wins. Bootstrap's display utilities (.d-flex …) are also
+   !important and load earlier, so without this a hidden save bar stayed visible. */
+[hidden] { display: none !important; }
+
 /* ---------- utilities replacing inline styles (strict CSP: no style attributes) ---------- */
 .adn-w-180 { width: 180px; }
 .adn-max-h-260 { max-height: 260px; }
 .adn-max-h-420 { max-height: 420px; }
 .adn-nav-label { margin: 14px 12px 4px; font-size: .72rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--adn-muted); }
 .btn-close-sm { width: .6em; height: .6em; padding: .25em; }
+.adn-w-110 { width: 110px; }
+.adn-swatch { width: 14px; height: 14px; border-radius: 4px; display: inline-block; border: 1px solid var(--adn-border); vertical-align: -2px; }
+
+/* ---------- levels / tickets / feature switches ---------- */
+.adn-chips { display: flex; flex-wrap: wrap; gap: .35rem; min-height: 1.6rem; align-items: center; }
+.adn-chip { display: inline-flex; align-items: center; gap: .35rem; font-size: .8rem; padding: .15rem .3rem .15rem .6rem; border-radius: 999px; background: var(--adn-surface-2); border: 1px solid var(--adn-border); }
+.adn-chip.is-missing { color: var(--adn-danger); border-color: color-mix(in srgb, var(--adn-danger) 40%, transparent); }
+.adn-chip .btn-close { width: .5em; height: .5em; padding: .3em; }
+.adn-xp-bar { height: 6px; min-width: 90px; background: var(--adn-surface-2); border: 1px solid var(--adn-border); border-radius: 999px; overflow: hidden; }
+.adn-xp-bar > span { display: block; height: 100%; width: 0; background: var(--adn-accent); border-radius: inherit; }
+.adn-rank { display: inline-flex; align-items: center; justify-content: center; min-width: 1.9rem; height: 1.9rem; border-radius: 50%; font-weight: 700; font-size: .82rem; background: var(--adn-surface-2); font-variant-numeric: tabular-nums; }
+.adn-rank.is-1 { background: color-mix(in srgb, #f1c40f 30%, transparent); }
+.adn-rank.is-2 { background: color-mix(in srgb, #bdc3c7 35%, transparent); }
+.adn-rank.is-3 { background: color-mix(in srgb, #e67e22 30%, transparent); }
+.adn-ticket-cat { border: 1px solid var(--adn-border); border-left: 4px solid var(--adn-cat-color, var(--adn-accent)); border-radius: 10px; padding: .75rem .9rem; background: var(--adn-surface-2); }
+.adn-ticket-cat.is-editing { outline: 2px solid var(--adn-accent); }
+.adn-stat-inline { display: flex; flex-wrap: wrap; gap: 1.25rem; }
+.adn-stat-inline > div { min-width: 90px; }
+.adn-stat-inline .k { font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: var(--adn-muted); }
+.adn-stat-inline .v { font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.adn-feature-row + .adn-feature-row { border-top: 1px solid var(--adn-border); padding-top: 1rem; margin-top: 1rem; }
 
 /* ---------- chat as Adonis / DM history ---------- */
 .adn-chat-log { height: min(62vh, 640px); overflow-y: auto; padding: 8px 0; background: var(--adn-log-bg); border-top: 1px solid var(--adn-border); }
@@ -367,3 +392,12 @@ mark { padding: 0 .1em; background: color-mix(in srgb, var(--adn-warning) 45%, t
 }
 @keyframes adn-gem-shimmer { 0% { background-position: 130% 0; } 45%, 100% { background-position: -30% 0; } }
 @media (prefers-reduced-motion: reduce) { .adn-gem.is-shimmer::after { animation: none; display: none; } }
+
+/* ---------- automation tabs (custom commands, workflows, AI moderation, feeds) ---------- */
+.adn-w-40 { width: 40px; }
+.adn-trunc { max-width: 28rem; }
+.adn-flow-h { font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--adn-muted); margin: 1.1rem 0 .5rem; }
+.adn-step { border: 1px solid var(--adn-border); border-radius: 10px; padding: .7rem .85rem; background: var(--adn-surface-2); margin-bottom: .5rem; }
+.adn-step.is-bad { border-color: color-mix(in srgb, var(--adn-danger) 55%, transparent); }
+.adn-step-num { display: inline-flex; align-items: center; justify-content: center; width: 1.4rem; height: 1.4rem; border-radius: 50%; font-size: .75rem; font-weight: 600; background: color-mix(in srgb, var(--adn-accent) 18%, transparent); color: var(--adn-accent); }
+.adn-add-step { max-width: 28rem; }

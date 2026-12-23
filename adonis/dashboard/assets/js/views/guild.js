@@ -1,7 +1,9 @@
 // ============================================================
-// SERVER DETAIL — settings, chat as Adonis, role shop, moderation, audit, raw JSON
+// SERVER DETAIL — settings, levels, tickets, chat as Adonis, role shop,
+//                 moderation, custom commands, workflows, AI moderation,
+//                 social feeds, audit, raw JSON
 // ============================================================
-// Route: #/guilds/<id>/<settings|chat|shop|moderation|audit|json>
+// Route: #/guilds/<id>/<settings|levels|tickets|chat|shop|moderation|commands|workflows|automod|feeds|audit|json>
 // Reachable by Guild Administrators of this server and by bot admins.
 // The API re-checks that on every request; this page only reflects it.
 // Only changed fields are sent (PATCH diff), so each save is a small,
@@ -16,9 +18,26 @@ import {
 import { guildIcon } from './guilds.js';
 import { mountChat } from './chat.js';
 import { mountAudit } from './audit.js';
+import { mountLevels } from './levels.js';
+import { mountTickets } from './tickets.js';
+import { mountCustomCommands } from './customcommands.js';
+import { mountWorkflows } from './workflows.js';
+import { mountAutomod } from './automod.js';
+import { mountFeeds } from './feeds.js';
+import { channelOptions, mountChannelList, sameIds } from './pickers.js';
 
-const TABS = [['settings', 'gear', 'Settings'], ['chat', 'chat-dots', 'Chat as Adonis'], ['shop', 'bag', 'Role shop'], ['moderation', 'shield-check', 'Moderation'], ['audit', 'journal-text', 'Audit log'], ['json', 'braces', 'Raw JSON']];
-const EDITABLE_KEYS = ['aiAutoReply', 'aiModerationLogChannel', 'tone', 'expressions', 'announcements', 'autoKickNoAvatar', 'confession', 'counting', 'oneWordStory'];
+const TABS = [
+    ['settings', 'gear', 'Settings'], ['levels', 'trophy', 'Levels'], ['tickets', 'ticket-perforated', 'Tickets'],
+    ['chat', 'chat-dots', 'Chat as Adonis'], ['shop', 'bag', 'Role shop'], ['moderation', 'shield-check', 'Moderation'],
+    ['commands', 'terminal', 'Custom commands'], ['workflows', 'diagram-3', 'Workflows'], ['automod', 'robot', 'AI moderation'],
+    ['feeds', 'broadcast', 'Social feeds'], ['audit', 'journal-text', 'Audit log'], ['json', 'braces', 'Raw JSON']
+];
+const EDITABLE_KEYS = ['aiAutoReply', 'aiModerationLogChannel', 'tone', 'expressions', 'announcements', 'autoKickNoAvatar', 'confession', 'counting', 'oneWordStory', 'features'];
+// Command families a server can switch off (services/featureGates.js on the bot).
+const FEATURES = [
+    ['fun', 'controller', 'Fun commands', 'Games, trivia, roasts, /ship, /gif and the other /fun commands.'],
+    ['image', 'palette', 'Image commands', 'AI image generation and editing with /image.']
+];
 const MAX_CUSTOM_TONE = 500;
 const TONES = [
     ['default', 'Default', 'Adonis’ normal confident, witty personality.'],
@@ -52,22 +71,10 @@ function editableConfig(c) {
         autoKickNoAvatar: c.autoKickNoAvatar === true,
         confession: { confessionChannel: c.confession.confessionChannel, confessionLogChannel: c.confession.confessionLogChannel, allowAttachments: c.confession.allowAttachments },
         counting: c.counting ? { channelId: c.counting.channelId, allowMath: c.counting.allowMath } : null,
-        oneWordStory: c.oneWordStory ? { channelId: c.oneWordStory.channelId } : null
+        oneWordStory: c.oneWordStory ? { channelId: c.oneWordStory.channelId } : null,
+        // Older backends have no feature switches; leave the key out rather than send nulls.
+        ...(c.features ? { features: Object.fromEntries(Object.entries(c.features).map(([k, f]) => [k, { enabled: f.enabled, blockedChannels: [...f.blockedChannels] }])) } : {})
     };
-}
-
-function channelOptions(channels, selected) {
-    const groups = new Map();
-    for (const c of channels) {
-        const key = c.category || '';
-        if (!groups.has(key)) groups.set(key, []);
-        groups.get(key).push(c);
-    }
-    const known = channels.some(c => c.id === selected);
-    const opt = (c) => html`<option value="${c.id}" ${c.id === selected ? raw('selected') : ''}>#${c.name}${c.botCanSend ? '' : ' (Adonis can’t send)'}</option>`;
-    return html`<option value="">— None —</option>
-        ${selected && !known ? html`<option value="${selected}" selected>Unknown / deleted channel (${selected})</option>` : ''}
-        ${[...groups].map(([cat, list]) => (cat ? html`<optgroup label="${cat}">${list.map(opt)}</optgroup>` : list.map(opt)))}`;
 }
 
 export default {
@@ -137,6 +144,13 @@ async function mountSettings(el, guildId, { detail, config }) {
     let cfg = config;
     const ch = detail.channels;
     const postable = ch.filter(c => c.type !== 'forum');
+    // Per-channel switches also accept voice channels (their text chat runs commands too).
+    const switchable = [...ch, ...(detail.voiceChannels || [])];
+    const switchableIds = new Set(switchable.map(c => c.id));
+    // Channel lists aren't form fields: their drafts live here and survive redraws.
+    const featureDraft = () => Object.fromEntries(FEATURES.map(([name]) => [name, [...(cfg.features?.[name]?.blockedChannels || [])]]));
+    let blocked = featureDraft();
+    const lists = {};
 
     const draw = () => render(el, html`
         <form id="st-form" novalidate>
@@ -253,6 +267,33 @@ async function mountSettings(el, guildId, { detail, config }) {
                     </div>
                 </section>
             </div>
+            ${cfg.features ? html`<div class="col-12">
+                <section class="adn-card" aria-labelledby="st-feat-h">
+                    <div class="adn-card-head"><h2 id="st-feat-h"><i class="bi bi-toggles me-1"></i>Fun &amp; image commands</h2><span class="small text-body-secondary ms-auto">Same as <code>/funconfig</code></span></div>
+                    <div class="adn-card-body">
+                        ${FEATURES.map(([name, icon, label, help]) => {
+                            const f = cfg.features[name] || { enabled: true, forcedOff: false };
+                            return html`<div class="row g-3 adn-feature-row">
+                                <div class="col-lg-5">
+                                    <div class="d-flex justify-content-between align-items-start gap-3">
+                                        <div>
+                                            <div class="fw-semibold"><i class="bi bi-${icon} me-1"></i>${label}</div>
+                                            <div class="small text-body-secondary">${help}</div>
+                                            ${f.forcedOff ? html`<span class="adn-badge is-warn mt-2"><i class="bi bi-lock"></i>Switched off for this server by the Adonis team</span>` : ''}
+                                        </div>
+                                        <div class="form-check form-switch fs-5 mb-0"><input class="form-check-input" type="checkbox" role="switch" name="features.${name}.enabled" aria-label="${label} in this server" ${f.enabled ? raw('checked') : ''}></div>
+                                    </div>
+                                </div>
+                                <div class="col-lg-7">
+                                    <div class="small fw-semibold mb-1">Off in these channels</div>
+                                    <div data-feature-list="${name}"></div>
+                                </div>
+                            </div>`;
+                        })}
+                        <div class="form-text mt-3">Threads follow their parent channel. Members who try a switched-off command get a private note that it is off here.</div>
+                    </div>
+                </section>
+            </div>` : ''}
         </div>
         <div class="adn-card mt-3 p-3 d-flex align-items-center gap-2 position-sticky bottom-0 shadow" id="st-savebar" hidden>
             <i class="bi bi-pencil-square text-warning"></i><span class="small">You have unsaved changes.</span>
@@ -300,6 +341,21 @@ async function mountSettings(el, guildId, { detail, config }) {
         if (Object.keys(counting).length) patch.counting = counting;
         const storyCh = v('oneWordStory.channelId').value;
         if (storyCh !== (cfg.oneWordStory?.channelId || '')) patch.oneWordStory = { channelId: storyCh };
+
+        if (cfg.features) {
+            const features = {};
+            for (const [name] of FEATURES) {
+                const cur = cfg.features[name] || { enabled: true, blockedChannels: [] };
+                const f = {};
+                const on = v(`features.${name}.enabled`).checked;
+                if (on !== cur.enabled) f.enabled = on;
+                // Deleted channels are never sent, so a real edit also cleans them up.
+                const next = blocked[name].filter(id => switchableIds.has(id));
+                if (!sameIds(next, cur.blockedChannels.filter(id => switchableIds.has(id)))) f.blockedChannels = next;
+                if (Object.keys(f).length) features[name] = f;
+            }
+            if (Object.keys(features).length) patch.features = features;
+        }
         return patch;
     }
 
@@ -315,9 +371,18 @@ async function mountSettings(el, guildId, { detail, config }) {
 
     function wire() {
         const form = $('#st-form', el);
+        for (const [name] of FEATURES) {
+            const host = form.querySelector(`[data-feature-list="${name}"]`);
+            if (!host) continue;
+            lists[name] = mountChannelList(host, {
+                channels: switchable,
+                value: blocked[name],
+                onChange: () => { blocked[name] = lists[name].all(); refreshDirty(); }
+            });
+        }
         form.addEventListener('input', refreshDirty);
         form.addEventListener('change', refreshDirty);
-        $('#st-discard', el).addEventListener('click', () => { draw(); wire(); });
+        $('#st-discard', el).addEventListener('click', () => { blocked = featureDraft(); draw(); wire(); });
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
             let patch;
@@ -327,6 +392,7 @@ async function mountSettings(el, guildId, { detail, config }) {
                 try {
                     cfg = await api.patch(`/guilds/${guildId}/config`, patch);
                     updateMemoConfig(guildId, cfg);
+                    blocked = featureDraft();
                     toast('Server settings saved.', 'success');
                     draw(); wire();
                 } catch (err) { toastError(err, 'Not saved'); }
@@ -671,4 +737,8 @@ async function mountJson(el, guildId, { config }) {
     return { isDirty: () => editor.value !== original };
 }
 
-const TAB_MOUNTERS = { settings: mountSettings, chat: mountChat, shop: mountShop, moderation: mountModeration, audit: mountAudit, json: mountJson };
+const TAB_MOUNTERS = {
+    settings: mountSettings, levels: mountLevels, tickets: mountTickets, chat: mountChat,
+    shop: mountShop, moderation: mountModeration, commands: mountCustomCommands, workflows: mountWorkflows,
+    automod: mountAutomod, feeds: mountFeeds, audit: mountAudit, json: mountJson
+};
