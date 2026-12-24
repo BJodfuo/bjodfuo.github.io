@@ -347,7 +347,7 @@ mark { padding: 0 .1em; background: color-mix(in srgb, var(--adn-warning) 45%, t
 .adn-file-preview img, .adn-file-preview > .bi { flex: 0 0 40px; width: 40px; height: 40px; object-fit: cover; border-radius: 6px; font-size: 1.6rem; text-align: center; }
 .adn-file-preview > div { flex: 1; min-width: 0; }
 
-/* ---------- Ko-fi supporter gems (economy leaderboard) ----------
+/* ---------- Donatello supporter gems (economy leaderboard) ----------
    --gem-h/-l/-c/-d (highlight, light, core, deep) are set per row by
    views/economy.js through the CSSOM (inline style attributes are
    blocked by the CSP). Name colours are mixed toward white (dark theme)
@@ -398,9 +398,9 @@ mark { padding: 0 .1em; background: color-mix(in srgb, var(--adn-warning) 45%, t
 @keyframes adn-gem-shimmer { 0% { background-position: 130% 0; } 45%, 100% { background-position: -30% 0; } }
 @media (prefers-reduced-motion: reduce) { .adn-gem.is-shimmer::after { animation: none; display: none; } }
 
-/* ---------- Ko-fi support page ---------- */
-.btn-kofi { background: #b3352f; border-color: #b3352f; color: #fff; font-weight: 600; }
-.btn-kofi:hover, .btn-kofi:focus-visible, .btn-kofi:active { background: #952b26 !important; border-color: #952b26 !important; color: #fff !important; }
+/* ---------- Donatello support page ---------- */
+.btn-donatello { background: #2563d9; border-color: #2563d9; color: #fff; font-weight: 600; }
+.btn-donatello:hover, .btn-donatello:focus-visible, .btn-donatello:active { background: #1d4fb0 !important; border-color: #1d4fb0 !important; color: #fff !important; }
 
 /* ---------- automation tabs (custom commands, workflows, moderation, feeds) ---------- */
 .adn-rule-editor { border: 1px solid var(--adn-border); border-radius: 10px; padding: 1rem; background: var(--adn-surface-2); }

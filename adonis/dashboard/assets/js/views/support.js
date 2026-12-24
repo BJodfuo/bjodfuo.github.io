@@ -1,46 +1,47 @@
 // ============================================================
-// SUPPORT THE OWNER (KO-FI) + SUPPORTER LEADERBOARD  (#/support)
+// SUPPORT THE OWNER (DONATELLO) + SUPPORTER LEADERBOARD  (#/support)
 // ============================================================
-// Open to everyone who is signed in. The list has the people whose Ko-fi
+// Open to everyone who is signed in. The list has the people whose Donatello
 // support is linked to their Discord account, biggest supporter first.
 // The API decides what may be shown: amounts only reach bot admins, and
-// supporters who hide themselves come without a name. Ko-fi opens in a new
-// tab; nothing is paid on this site.
+// supporters who hide themselves come without a name. Donatello opens in a
+// new tab; nothing is paid on this site.
 // ============================================================
 
 import { api } from '../api.js';
 import { $, html, raw, render, fmtNum, fmtDate, toast, toastError, withBusy, skeletonRows, emptyState, errorState } from '../ui.js';
 import { gemBadge, applyGemPalettes } from './economy.js';
 
-const KOFI_URL = 'https://ko-fi.com/bjodfuo';
+const DONATELLO_URL = 'https://donatello.to/BJodfuo';
 const TIER_BADGE = { supporter: '', patron: 'is-accent', benefactor: 'is-warn', owner: 'is-ok' };
 const DISCORD_AVATAR = /^https:\/\/cdn\.discordapp\.com\//;
 
-const kofiHref = (url) => (/^https:\/\/\S+$/.test(url || '') ? url : KOFI_URL);
+const donatelloHref = (url) => (/^https:\/\/\S+$/.test(url || '') ? url : DONATELLO_URL);
+const shortUrl = (url) => url.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '');
 
 export default {
     title: 'Support Adonis',
     async mount(el) {
         render(el, html`
-            <div class="adn-page-head"><div><h1>Support Adonis</h1><div class="adn-sub">Adonis is free. Ko-fi helps its owner keep it running.</div></div></div>
+            <div class="adn-page-head"><div><h1>Support Adonis</h1><div class="adn-sub">Adonis is free. Donations on Donatello help its owner keep it running.</div></div></div>
             <div class="row g-3">
                 <div class="col-xl-4">
-                    <section class="adn-card mb-3" aria-labelledby="su-kofi-h">
+                    <section class="adn-card mb-3" aria-labelledby="su-donatello-h">
                         <div class="adn-card-body">
-                            <h2 class="h5 mb-2" id="su-kofi-h"><i class="bi bi-cup-hot me-2"></i>Support the owner</h2>
-                            <p class="small text-body-secondary">Give once or become a monthly member. Supporters get gems, titles and other looks in Discord.</p>
-                            <a class="btn btn-kofi w-100" id="su-kofi" href="${KOFI_URL}" target="_blank" rel="noopener noreferrer"><i class="bi bi-heart-fill me-2"></i>Open ko-fi.com/bjodfuo<span class="visually-hidden"> (new tab)</span></a>
+                            <h2 class="h5 mb-2" id="su-donatello-h"><i class="bi bi-heart me-2"></i>Support the owner</h2>
+                            <p class="small text-body-secondary">Give once or subscribe. Supporters get gems, titles and other looks in Discord.</p>
+                            <a class="btn btn-donatello w-100" id="su-donatello" href="${DONATELLO_URL}" target="_blank" rel="noopener noreferrer"><i class="bi bi-heart-fill me-2"></i>Open <span id="su-donatello-url">${shortUrl(DONATELLO_URL)}</span><span class="visually-hidden"> (new tab)</span></a>
                         </div>
                     </section>
                     <section class="adn-card mb-3" aria-labelledby="su-how-h">
                         <div class="adn-card-head"><h2 id="su-how-h">Get on the list</h2></div>
                         <div class="adn-card-body small">
                             <ol class="ps-3 mb-2">
-                                <li class="mb-1">Run <code>/supporter link</code> in Discord to get your code.</li>
-                                <li class="mb-1">Paste the code into the message box on Ko-fi when you pay.</li>
+                                <li class="mb-1">Run <code>/supporter link</code> in Discord to get your code and your donation link.</li>
+                                <li class="mb-1">Donate with that link, or paste the code into the message on Donatello.</li>
                                 <li>Adonis adds you here and unlocks your perks.</li>
                             </ol>
-                            <div class="text-body-secondary">Paid without the code? Ask a bot admin to link your payment.</div>
+                            <div class="text-body-secondary">Subscribed, or paid without the code? Ask a bot admin to link your payment.</div>
                         </div>
                     </section>
                     <section class="adn-card" aria-labelledby="su-tiers-h">
@@ -66,7 +67,9 @@ export default {
                     ${s.title ? html`<div class="small text-body-secondary text-truncate">${s.title}</div>` : ''}</div></div>`);
 
         function draw(data) {
-            $('#su-kofi', el).href = kofiHref(data.kofiUrl);
+            const page = donatelloHref(data.donatelloUrl);
+            $('#su-donatello', el).href = page;
+            $('#su-donatello-url', el).textContent = shortUrl(page);
             render($('#su-tiers', el), html`${data.tiers.map(t => html`<li class="list-group-item d-flex justify-content-between gap-3"><span class="adn-badge ${TIER_BADGE[t.id] || ''}">${t.label}</span><span class="text-body-secondary text-end">${t.how}</span></li>`)}`);
 
             const amounts = data.supporters.some(s => s.totalDonated !== undefined);
@@ -76,11 +79,11 @@ export default {
                 <tbody>${data.supporters.map(s => html`<tr class="${s.supporter ? 'adn-supporter-row' : ''}" data-id="${s.rank}">
                     <td class="num"><span class="adn-rank ${s.rank <= 3 ? `is-${s.rank}` : ''}">${s.rank}</span></td>
                     <td>${person(s)}</td>
-                    <td class="text-nowrap"><span class="adn-badge ${TIER_BADGE[s.tier] || ''}">${s.tierLabel}</span>${s.isSubscriber ? html` <span class="small text-body-secondary" title="Monthly member"><i class="bi bi-arrow-repeat"></i><span class="visually-hidden">Monthly member</span></span>` : ''}</td>
+                    <td class="text-nowrap"><span class="adn-badge ${TIER_BADGE[s.tier] || ''}">${s.tierLabel}</span>${s.isSubscriber ? html` <span class="small text-body-secondary" title="Subscriber"><i class="bi bi-arrow-repeat"></i><span class="visually-hidden">Subscriber</span></span>` : ''}</td>
                     ${amounts ? html`<td class="num">${fmtNum(s.totalDonated)} ${s.currency || ''}</td>` : ''}
                     <td class="small text-body-secondary d-none d-md-table-cell">${s.supporterSince ? fmtDate(s.supporterSince) : ''}</td>
                 </tr>`)}</tbody></table></div>`
-                : emptyState('cup-hot', 'No linked supporters yet. You could be the first.'));
+                : emptyState('heart', 'No linked supporters yet. You could be the first.'));
             applyGemPalettes($('#su-list', el), data.supporters.map(s => ({ userId: String(s.rank), supporter: s.supporter })));
 
             render($('#su-me', el), data.me.isSupporter ? html`<section class="adn-card mb-3" aria-label="Your support"><div class="adn-card-body d-flex align-items-center gap-3">

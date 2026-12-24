@@ -78,7 +78,7 @@ body {
 .link-tile:hover, .link-tile:focus-visible { background: var(--site-border-2); border-color: var(--site-accent); color: #fff; transform: translateY(-2px); }
 .link-tile .bi { font-size: 1.15rem; }
 .link-tile small { display: block; color: var(--site-muted); }
-.link-tile.is-kofi:hover { border-color: #29abe0; }
+.link-tile.is-donatello:hover { border-color: #3579f6; }
 .link-tile.is-play { background: #0c7a4f; border-color: #00b06f; }
 .link-tile.is-play:hover { background: #00965f; }
 

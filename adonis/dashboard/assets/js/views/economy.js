@@ -14,8 +14,8 @@ import {
 const DAY_MS = 86_400_000;
 const HEX = /^#[0-9a-f]{6}$/i;
 
-/** Ko-fi supporter gem, shown to the left of the name (CSS diamond if the emoji URL is missing). */
-export const gemBadge = (s) => (s?.gem ? html`<span class="adn-gem${s.shimmer ? ' is-shimmer' : ''}${s.gem.iconUrl ? '' : ' no-icon'}" title="${s.gem.name} · Ko-fi supporter">${s.gem.iconUrl ? html`<img src="${s.gem.iconUrl}" alt="${s.gem.name}" loading="lazy">` : ''}</span>` : '');
+/** Donatello supporter gem, shown to the left of the name (CSS diamond if the emoji URL is missing). */
+export const gemBadge = (s) => (s?.gem ? html`<span class="adn-gem${s.shimmer ? ' is-shimmer' : ''}${s.gem.iconUrl ? '' : ' no-icon'}" title="${s.gem.name} · Donatello supporter">${s.gem.iconUrl ? html`<img src="${s.gem.iconUrl}" alt="${s.gem.name}" loading="lazy">` : ''}</span>` : '');
 
 const userCell = (u, id, s = null) => html`<div class="d-flex align-items-center gap-2">
     ${u?.avatar ? html`<img src="${u.avatar}" class="adn-avatar" alt="" loading="lazy">` : html`<span class="adn-avatar d-inline-block"></span>`}
@@ -149,7 +149,7 @@ async function loadProfile(el, userId, onChange, fresh = false) {
                     <dt class="col-5 fw-normal text-body-secondary">Daily streak</dt><dd class="col-7">${p.dailyStreak ? `🔥 ${p.dailyStreak}` : '—'} · next daily ${untilText(nextDaily)}</dd>
                     <dt class="col-5 fw-normal text-body-secondary">/work</dt><dd class="col-7">${untilText(p.workCooldown)}</dd>
                     <dt class="col-5 fw-normal text-body-secondary">/crime</dt><dd class="col-7">${untilText(p.crimeCooldown)}</dd>
-                    <dt class="col-5 fw-normal text-body-secondary">Ko-fi supporter</dt><dd class="col-7">${p.supporter ? html`<span class="d-inline-flex align-items-center gap-1">${p.supporter.gem?.iconUrl ? html`<img src="${p.supporter.gem.iconUrl}" class="adn-emoji" alt="">` : ''}${p.supporter.tierLabel}${p.supporter.gem ? ` · ${p.supporter.gem.name}` : ''}</span><div class="small text-body-secondary">${[p.supporter.isSubscriber ? `subscribed${p.supporter.subscriptionExpiresAt ? `, renews by ${fmtDate(p.supporter.subscriptionExpiresAt)}` : ''}` : null, p.supporter.totalDonated ? `${p.supporter.totalDonated} ${p.supporter.currency || ''} donated`.trim() : null].filter(Boolean).join(' · ')}</div>` : '—'}</dd>
+                    <dt class="col-5 fw-normal text-body-secondary">Donatello supporter</dt><dd class="col-7">${p.supporter ? html`<span class="d-inline-flex align-items-center gap-1">${p.supporter.gem?.iconUrl ? html`<img src="${p.supporter.gem.iconUrl}" class="adn-emoji" alt="">` : ''}${p.supporter.tierLabel}${p.supporter.gem ? ` · ${p.supporter.gem.name}` : ''}</span><div class="small text-body-secondary">${[p.supporter.isSubscriber ? `subscribed${p.supporter.subscriptionExpiresAt ? `, renews by ${fmtDate(p.supporter.subscriptionExpiresAt)}` : ''}` : null, p.supporter.totalDonated ? `${p.supporter.totalDonated} ${p.supporter.currency || ''} donated`.trim() : null].filter(Boolean).join(' · ')}</div>` : '—'}</dd>
                     <dt class="col-5 fw-normal text-body-secondary">Last update</dt><dd class="col-7">${fmtDate(p.updatedAt)}</dd>
                 </dl>
                 <form id="pf-adjust" class="mb-2" novalidate>
