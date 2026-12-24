@@ -1,0 +1,50 @@
+# Refreshes data/roblox-projects.json once a day from Roblox's official public APIs
+# (games.roblox.com, thumbnails.roblox.com, groups.roblox.com) and commits it when it changed.
+# Visitors' browsers only read the committed JSON; no proxy or third-party API is called from the site.
+name: Refresh Roblox projects
+
+on:
+  schedule:
+    - cron: "17 6 * * *"   # daily, 06:17 UTC
+  workflow_dispatch: {}
+
+permissions:
+  contents: write          # only to commit the refreshed JSON
+
+concurrency:
+  group: roblox-projects
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Actions pinned to full commit SHAs (supply-chain hygiene); the tag is in the comment.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: true
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Test the fetch script (offline, mocked)
+        run: node --test "scripts/*.test.mjs"
+
+      - name: Fetch projects
+        run: node scripts/fetch-roblox-projects.mjs
+        env:
+          ROBLOX_GROUP_ID: "5661840"
+
+      - name: Commit if changed
+        run: |
+          if git diff --quiet -- data/roblox-projects.json; then
+            echo "No changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/roblox-projects.json
+          git commit -m "Refresh Roblox projects data"
+          git push
