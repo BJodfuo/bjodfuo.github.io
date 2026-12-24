@@ -15,7 +15,7 @@ const DAY_MS = 86_400_000;
 const HEX = /^#[0-9a-f]{6}$/i;
 
 /** Ko-fi supporter gem, shown to the left of the name (CSS diamond if the emoji URL is missing). */
-const gemBadge = (s) => (s?.gem ? html`<span class="adn-gem${s.shimmer ? ' is-shimmer' : ''}${s.gem.iconUrl ? '' : ' no-icon'}" title="${s.gem.name} · Ko-fi supporter">${s.gem.iconUrl ? html`<img src="${s.gem.iconUrl}" alt="${s.gem.name}" loading="lazy">` : ''}</span>` : '');
+export const gemBadge = (s) => (s?.gem ? html`<span class="adn-gem${s.shimmer ? ' is-shimmer' : ''}${s.gem.iconUrl ? '' : ' no-icon'}" title="${s.gem.name} · Ko-fi supporter">${s.gem.iconUrl ? html`<img src="${s.gem.iconUrl}" alt="${s.gem.name}" loading="lazy">` : ''}</span>` : '');
 
 const userCell = (u, id, s = null) => html`<div class="d-flex align-items-center gap-2">
     ${u?.avatar ? html`<img src="${u.avatar}" class="adn-avatar" alt="" loading="lazy">` : html`<span class="adn-avatar d-inline-block"></span>`}
@@ -25,7 +25,7 @@ const userCell = (u, id, s = null) => html`<div class="d-flex align-items-center
  * Per-row gem colours. Set through the CSSOM because the dashboard CSP
  * (style-src 'self') blocks inline style attributes.
  */
-function applyGemPalettes(body, rows) {
+export function applyGemPalettes(body, rows) {
     const palettes = new Map(rows.filter(r => r.supporter?.gem?.palette).map(r => [r.userId, r.supporter.gem.palette]));
     for (const tr of body.querySelectorAll('tr.adn-supporter-row')) {
         const p = palettes.get(tr.dataset.id);

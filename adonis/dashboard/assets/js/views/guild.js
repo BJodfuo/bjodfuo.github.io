@@ -1,9 +1,9 @@
 // ============================================================
 // SERVER DETAIL — settings, levels, tickets, chat as Adonis, role shop,
-//                 moderation, custom commands, workflows, AI moderation,
-//                 social feeds, audit, raw JSON
+//                 moderation, custom commands, workflows, strict and AI
+//                 moderation, social feeds, audit, raw JSON
 // ============================================================
-// Route: #/guilds/<id>/<settings|levels|tickets|chat|shop|moderation|commands|workflows|automod|feeds|audit|json>
+// Route: #/guilds/<id>/<settings|levels|tickets|chat|shop|moderation|commands|workflows|automod|strictmod|feeds|audit|json>
 // Reachable by Guild Administrators of this server and by bot admins.
 // The API re-checks that on every request; this page only reflects it.
 // Only changed fields are sent (PATCH diff), so each save is a small,
@@ -23,22 +23,31 @@ import { mountTickets } from './tickets.js';
 import { mountCustomCommands } from './customcommands.js';
 import { mountWorkflows } from './workflows.js';
 import { mountAutomod } from './automod.js';
+import { mountStrictmod } from './strictmod.js';
 import { mountFeeds } from './feeds.js';
-import { channelOptions, mountChannelList, sameIds } from './pickers.js';
+import { channelOptions, mountChannelList, mountEmojiList, sameEmojis, sameIds } from './pickers.js';
+import { emojiPickerHtml, createEmojiPicker } from '../emoji-picker.js';
 
 const TABS = [
     ['settings', 'gear', 'Settings'], ['levels', 'trophy', 'Levels'], ['tickets', 'ticket-perforated', 'Tickets'],
     ['chat', 'chat-dots', 'Chat as Adonis'], ['shop', 'bag', 'Role shop'], ['moderation', 'shield-check', 'Moderation'],
-    ['commands', 'terminal', 'Custom commands'], ['workflows', 'diagram-3', 'Workflows'], ['automod', 'robot', 'AI moderation'],
+    ['commands', 'terminal', 'Custom commands'], ['workflows', 'diagram-3', 'Workflows'],
+    ['strictmod', 'shield-exclamation', 'Strict moderation'], ['automod', 'robot', 'AI moderation'],
     ['feeds', 'broadcast', 'Social feeds'], ['audit', 'journal-text', 'Audit log'], ['json', 'braces', 'Raw JSON']
 ];
-const EDITABLE_KEYS = ['aiAutoReply', 'aiModerationLogChannel', 'tone', 'expressions', 'announcements', 'autoKickNoAvatar', 'confession', 'counting', 'oneWordStory', 'features'];
+const EDITABLE_KEYS = ['aiAutoReply', 'aiModerationLogChannel', 'tone', 'expressions', 'aiReactions', 'announcements', 'autoKickNoAvatar', 'confession', 'counting', 'oneWordStory', 'features'];
 // Command families a server can switch off (services/featureGates.js on the bot).
 const FEATURES = [
     ['fun', 'controller', 'Fun commands', 'Games, trivia, roasts, /ship, /gif and the other /fun commands.'],
     ['image', 'palette', 'Image commands', 'AI image generation and editing with /image.']
 ];
 const MAX_CUSTOM_TONE = 500;
+const MAX_LISTED_EMOJIS = 60;
+const EMOJI_MODES = [
+    ['any', 'Any emoji', 'Adonis picks from the usual ones and every custom emoji it may use here.'],
+    ['allow', 'Only the emojis I list', 'Adonis uses these and nothing else.'],
+    ['deny', 'Any emoji except the ones I list', 'Everything but these.']
+];
 const TONES = [
     ['default', 'Default', 'Adonis’ normal confident, witty personality.'],
     ['respect', 'Respectful', 'Polite and warm; no roasting, even when provoked.'],
@@ -67,9 +76,11 @@ function editableConfig(c) {
         aiModerationLogChannel: c.aiModerationLogChannel,
         tone: { profile: c.tone.profile, custom: c.tone.custom },
         expressions: { ...c.expressions },
+        ...(c.aiReactions ? { aiReactions: { ...c.aiReactions } } : {}),
         announcements: { channelId: c.announcements.channelId },
         autoKickNoAvatar: c.autoKickNoAvatar === true,
-        confession: { confessionChannel: c.confession.confessionChannel, confessionLogChannel: c.confession.confessionLogChannel, allowAttachments: c.confession.allowAttachments },
+        confession: { confessionChannel: c.confession.confessionChannel, confessionLogChannel: c.confession.confessionLogChannel, allowAttachments: c.confession.allowAttachments,
+            ...(c.confession.authorEdits === undefined ? {} : { authorEdits: c.confession.authorEdits, adminEdits: c.confession.adminEdits }) },
         counting: c.counting ? { channelId: c.counting.channelId, allowMath: c.counting.allowMath } : null,
         oneWordStory: c.oneWordStory ? { channelId: c.oneWordStory.channelId } : null,
         // Older backends have no feature switches; leave the key out rather than send nulls.
@@ -115,6 +126,8 @@ export default {
                 ${TABS.map(([id, icon, label]) => html`<li class="nav-item"><a class="nav-link ${id === tab ? 'active' : ''}" ${id === tab ? raw('aria-current="page"') : ''} href="#/guilds/${guildId}/${id}"><i class="bi bi-${icon} me-1"></i>${label}</a></li>`)}
             </ul>
             <div id="gd-tab"></div>`);
+        // The tab bar scrolls sideways: bring the open tab into view.
+        $('.adn-tabs .nav-link.active', el)?.scrollIntoView({ block: 'nearest', inline: 'center' });
 
         let view = null;
         $('#gd-reload', el).addEventListener('click', async (e) => {
@@ -151,6 +164,11 @@ async function mountSettings(el, guildId, { detail, config }) {
     const featureDraft = () => Object.fromEntries(FEATURES.map(([name]) => [name, [...(cfg.features?.[name]?.blockedChannels || [])]]));
     let blocked = featureDraft();
     const lists = {};
+    // Same for the emoji lists and the reaction channels. Older backends don't send them.
+    const hasEmojiRules = Boolean(cfg.expressions.emojiMode && cfg.aiReactions);
+    const emojiDraft = () => ({ allowedEmojis: [...(cfg.expressions.allowedEmojis || [])], deniedEmojis: [...(cfg.expressions.deniedEmojis || [])], channelIds: [...(cfg.aiReactions?.channelIds || [])] });
+    let emojis = emojiDraft();
+    let library = null; // emojis for the picker, loaded when it is first opened
 
     const draw = () => render(el, html`
         <form id="st-form" novalidate>
@@ -194,7 +212,7 @@ async function mountSettings(el, guildId, { detail, config }) {
             </div>
             <div class="col-xl-6">
                 <section class="adn-card h-100" aria-labelledby="st-expr-h">
-                    <div class="adn-card-head"><h2 id="st-expr-h"><i class="bi bi-emoji-smile me-1"></i>Emojis &amp; stickers</h2></div>
+                    <div class="adn-card-head"><h2 id="st-expr-h"><i class="bi bi-emoji-smile me-1"></i>External emojis &amp; stickers</h2></div>
                     <div class="adn-card-body">
                         <div class="form-check form-switch mb-2">
                             <input class="form-check-input" type="checkbox" role="switch" id="st-ext-emoji" name="expressions.allowExternalEmojis" ${cfg.expressions.allowExternalEmojis ? raw('checked') : ''}>
@@ -202,9 +220,13 @@ async function mountSettings(el, guildId, { detail, config }) {
                         </div>
                         <div class="form-check form-switch mb-2">
                             <input class="form-check-input" type="checkbox" role="switch" id="st-ext-sticker" name="expressions.allowExternalStickers" ${cfg.expressions.allowExternalStickers ? raw('checked') : ''}>
-                            <label class="form-check-label" for="st-ext-sticker">Allow external stickers<span class="d-block small text-body-secondary">Let Adonis post stickers from other servers here.</span></label>
+                            <label class="form-check-label" for="st-ext-sticker">Allow external stickers<span class="d-block small text-body-secondary">Let Adonis post stickers from other servers here. Discord does not let bots send another server’s sticker directly, so those appear as images.</span></label>
                         </div>
-                        <div class="form-text">Adonis also needs the <em>Use External Emojis</em> / <em>Use External Stickers</em> permission in the channel. When it is missing, external emojis are shown as <code>:name:</code> and stickers are sent as images.</div>
+                        ${cfg.expressions.shareExpressions === undefined ? '' : html`<div class="form-check form-switch mb-2">
+                            <input class="form-check-input" type="checkbox" role="switch" id="st-share" name="expressions.shareExpressions" ${cfg.expressions.shareExpressions ? raw('checked') : ''}>
+                            <label class="form-check-label" for="st-share">Share this server’s emojis and stickers<span class="d-block small text-body-secondary">Let Adonis use them in the other servers it is in. Turn it off to keep them in this server only.</span></label>
+                        </div>`}
+                        <div class="form-text">Adonis also needs the <em>Use External Emojis</em> / <em>Use External Stickers</em> permission in the channel. When it is missing, external emojis are shown as <code>:name:</code>.</div>
                     </div>
                 </section>
             </div>
@@ -251,6 +273,13 @@ async function mountSettings(el, guildId, { detail, config }) {
                             <input class="form-check-input" type="checkbox" role="switch" id="st-conf-att" name="confession.allowAttachments" ${cfg.confession.allowAttachments ? raw('checked') : ''}>
                             <label class="form-check-label small" for="st-conf-att">Allow images &amp; files in confessions and replies</label>
                         </div>
+                        ${cfg.confession.authorEdits === undefined ? '' : html`<fieldset class="mt-3 mb-2"><legend class="fw-semibold small mb-1">Who can edit a confession</legend>
+                            <div class="form-check form-switch mb-1"><input class="form-check-input" type="checkbox" role="switch" id="st-conf-author" name="confession.authorEdits" ${cfg.confession.authorEdits ? raw('checked') : ''}>
+                                <label class="form-check-label small" for="st-conf-author">The person who wrote it</label></div>
+                            <div class="form-check form-switch mb-1"><input class="form-check-input" type="checkbox" role="switch" id="st-conf-admin" name="confession.adminEdits" ${cfg.confession.adminEdits ? raw('checked') : ''}>
+                                <label class="form-check-label small" for="st-conf-admin">Members with the Administrator permission</label></div>
+                            <div class="form-text">Nobody else can edit one, other moderators included. The author is checked by Adonis and never shown. Edited text goes through strict moderation again.</div>
+                        </fieldset>`}
                         <div class="form-text mb-3">Run <code>/initconfession</code> once to post the confession button panel. Changing the channel here moves where new confessions go.</div>
                         <div class="fw-semibold small mb-2">Banned from confessing (${cfg.confession.bannedUsers.length})</div>
                         <div class="table-responsive mb-2"><table class="table table-sm adn-table"><tbody>
@@ -267,6 +296,43 @@ async function mountSettings(el, guildId, { detail, config }) {
                     </div>
                 </section>
             </div>
+            ${hasEmojiRules ? html`<div class="col-12">
+                <section class="adn-card" aria-labelledby="st-react-h">
+                    <div class="adn-card-head"><h2 id="st-react-h"><i class="bi bi-emoji-laughing me-1"></i>AI reactions</h2></div>
+                    <div class="adn-card-body">
+                        <div class="row g-4">
+                            <div class="col-lg-5">
+                                <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+                                    <div><div class="fw-semibold">React to messages on its own</div><div class="small text-body-secondary">Now and then Adonis reads a message with AI (Google Gemini) and adds one fitting emoji, without being asked. Off by default.</div></div>
+                                    <div class="form-check form-switch fs-5 mb-0"><input class="form-check-input" type="checkbox" role="switch" name="aiReactions.enabled" aria-label="React to messages on its own" ${cfg.aiReactions.enabled ? raw('checked') : ''}></div>
+                                </div>
+                                <div class="row g-2 mb-3">
+                                    <div class="col-6"><label class="form-label small" for="st-react-chance">Chance per message</label>
+                                        <div class="input-group input-group-sm"><input type="number" class="form-control" id="st-react-chance" name="aiReactions.chance" min="1" max="100" step="1" value="${cfg.aiReactions.chance}"><span class="input-group-text">%</span></div></div>
+                                    <div class="col-6"><label class="form-label small" for="st-react-cool">Wait between reactions</label>
+                                        <div class="input-group input-group-sm"><input type="number" class="form-control" id="st-react-cool" name="aiReactions.cooldownSeconds" min="5" max="3600" step="1" value="${cfg.aiReactions.cooldownSeconds}"><span class="input-group-text">sec</span></div></div>
+                                </div>
+                                <div class="small fw-semibold mb-1">Only in these channels</div>
+                                <div data-react-channels></div>
+                                <div class="form-text">Leave empty for every channel. Threads follow their parent channel.</div>
+                            </div>
+                            <div class="col-lg-7">
+                                <fieldset class="mb-2"><legend class="fw-semibold fs-6 mb-1">Emojis the AI may use</legend>
+                                    ${EMOJI_MODES.map(([id, label, help]) => html`<div class="form-check mb-1">
+                                        <input class="form-check-input" type="radio" name="expressions.emojiMode" id="st-em-${id}" value="${id}" ${cfg.expressions.emojiMode === id ? raw('checked') : ''}>
+                                        <label class="form-check-label small" for="st-em-${id}"><span class="fw-semibold">${label}</span> <span class="text-body-secondary">${help}</span></label></div>`)}
+                                </fieldset>
+                                <div id="st-em-lists">
+                                    <div data-emoji-list="allowedEmojis"></div><div data-emoji-list="deniedEmojis"></div>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary mt-2" id="st-em-add" aria-controls="st-em-picker"><i class="bi bi-plus-lg me-1"></i>Add emojis</button>
+                                    ${emojiPickerHtml('st-em-picker')}
+                                </div>
+                                <div class="form-text">Applies to every reaction the AI chooses, and to other servers’ emojis in its replies. It does not limit what you send from Chat as Adonis.</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>` : ''}
             ${cfg.features ? html`<div class="col-12">
                 <section class="adn-card" aria-labelledby="st-feat-h">
                     <div class="adn-card-head"><h2 id="st-feat-h"><i class="bi bi-toggles me-1"></i>Fun &amp; image commands</h2><span class="small text-body-secondary ms-auto">Same as <code>/funconfig</code></span></div>
@@ -320,8 +386,29 @@ async function mountSettings(el, guildId, { detail, config }) {
         if (Object.keys(tone).length) patch.tone = tone;
 
         const expressions = {};
-        for (const k of ['allowExternalEmojis', 'allowExternalStickers']) {
-            if (v(`expressions.${k}`).checked !== cfg.expressions[k]) expressions[k] = v(`expressions.${k}`).checked;
+        for (const k of ['allowExternalEmojis', 'allowExternalStickers', 'shareExpressions']) {
+            if (v(`expressions.${k}`) && v(`expressions.${k}`).checked !== cfg.expressions[k]) expressions[k] = v(`expressions.${k}`).checked;
+        }
+        if (hasEmojiRules) {
+            const mode = f.querySelector('input[name="expressions.emojiMode"]:checked')?.value || 'any';
+            if (mode !== cfg.expressions.emojiMode) expressions.emojiMode = mode;
+            for (const k of ['allowedEmojis', 'deniedEmojis']) if (!sameEmojis(emojis[k], cfg.expressions[k])) expressions[k] = emojis[k];
+
+            const r = {};
+            const cur = cfg.aiReactions;
+            if (v('aiReactions.enabled').checked !== cur.enabled) r.enabled = v('aiReactions.enabled').checked;
+            for (const [k, min, max, label] of [['chance', 1, 100, 'The reaction chance'], ['cooldownSeconds', 5, 3600, 'The wait between reactions']]) {
+                const n = Number(v(`aiReactions.${k}`).value);
+                if (n === cur[k]) continue;
+                if (!Number.isInteger(n) || n < min || n > max) throw new Error(`${label} must be a whole number from ${min} to ${max}.`);
+                r[k] = n;
+            }
+            const next = emojis.channelIds.filter(id => switchableIds.has(id));
+            if (!sameIds(next, cur.channelIds.filter(id => switchableIds.has(id)))) r.channelIds = next;
+            if (Object.keys(r).length) patch.aiReactions = r;
+            if ((r.enabled ?? cur.enabled) && mode === 'allow' && !emojis.allowedEmojis.length && (r.enabled || expressions.emojiMode || expressions.allowedEmojis)) {
+                throw new Error('Add at least one emoji the AI may use, or pick another option.');
+            }
         }
         if (Object.keys(expressions).length) patch.expressions = expressions;
 
@@ -331,7 +418,9 @@ async function mountSettings(el, guildId, { detail, config }) {
         for (const k of ['confessionChannel', 'confessionLogChannel']) {
             if (v(`confession.${k}`).value !== (cfg.confession[k] || '')) confession[k] = v(`confession.${k}`).value;
         }
-        if (v('confession.allowAttachments').checked !== cfg.confession.allowAttachments) confession.allowAttachments = v('confession.allowAttachments').checked;
+        for (const k of ['allowAttachments', 'authorEdits', 'adminEdits']) {
+            if (v(`confession.${k}`) && v(`confession.${k}`).checked !== cfg.confession[k]) confession[k] = v(`confession.${k}`).checked;
+        }
         if (Object.keys(confession).length) patch.confession = confession;
 
         const countCh = v('counting.channelId').value, math = v('counting.allowMath').checked;
@@ -365,6 +454,12 @@ async function mountSettings(el, guildId, { detail, config }) {
         $('#st-savebar', el).hidden = !dirty;
         const profile = $('#st-form', el).querySelector('input[name="tone.profile"]:checked')?.value;
         $('#st-custom-wrap', el).hidden = profile !== 'custom';
+        if (hasEmojiRules) {
+            const mode = $('input[name="expressions.emojiMode"]:checked', el)?.value;
+            $('#st-em-lists', el).hidden = mode === 'any';
+            $('[data-emoji-list="allowedEmojis"]', el).hidden = mode !== 'allow';
+            $('[data-emoji-list="deniedEmojis"]', el).hidden = mode !== 'deny';
+        }
         $('#st-custom-count', el).textContent = `${$('#st-custom', el).value.length}/${MAX_CUSTOM_TONE}`;
         return dirty;
     }
@@ -380,9 +475,10 @@ async function mountSettings(el, guildId, { detail, config }) {
                 onChange: () => { blocked[name] = lists[name].all(); refreshDirty(); }
             });
         }
+        if (hasEmojiRules) wireEmojiRules(form);
         form.addEventListener('input', refreshDirty);
         form.addEventListener('change', refreshDirty);
-        $('#st-discard', el).addEventListener('click', () => { blocked = featureDraft(); draw(); wire(); });
+        $('#st-discard', el).addEventListener('click', () => { blocked = featureDraft(); emojis = emojiDraft(); draw(); wire(); });
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
             let patch;
@@ -393,6 +489,7 @@ async function mountSettings(el, guildId, { detail, config }) {
                     cfg = await api.patch(`/guilds/${guildId}/config`, patch);
                     updateMemoConfig(guildId, cfg);
                     blocked = featureDraft();
+                    emojis = emojiDraft();
                     toast('Server settings saved.', 'success');
                     draw(); wire();
                 } catch (err) { toastError(err, 'Not saved'); }
@@ -423,6 +520,38 @@ async function mountSettings(el, guildId, { detail, config }) {
             } catch (err) { toastError(err); }
         }));
         refreshDirty();
+    }
+
+    /** The AI reaction channels, the allow and deny lists and the emoji picker that fills them. */
+    function wireEmojiRules(form) {
+        const channels = mountChannelList($('[data-react-channels]', form), {
+            channels: switchable, value: emojis.channelIds,
+            onChange: () => { emojis.channelIds = channels.all(); refreshDirty(); }
+        });
+        const emojiLists = {};
+        for (const [key, empty] of [['allowedEmojis', 'No emojis yet: add the ones Adonis may use.'], ['deniedEmojis', 'No emojis yet: add the ones Adonis must not use.']]) {
+            emojiLists[key] = mountEmojiList($(`[data-emoji-list="${key}"]`, form), {
+                value: emojis[key], max: MAX_LISTED_EMOJIS, empty,
+                onChange: () => { emojis[key] = emojiLists[key].all(); refreshDirty(); }
+            });
+        }
+        const picker = createEmojiPicker(form, 'st-em-picker', {
+            keepOpen: true,
+            onPick: (pick) => {
+                const deny = $('input[name="expressions.emojiMode"]:checked', form)?.value === 'deny';
+                const problem = emojiLists[deny ? 'deniedEmojis' : 'allowedEmojis'].add(pick.token);
+                if (problem) toast(problem, 'warning');
+            }
+        });
+        if (library) picker.setLibrary(library);
+        $('#st-em-add', form).addEventListener('click', async () => {
+            picker.toggle();
+            if (library || !picker.isOpen()) return;
+            try {
+                library = await api.get(`/guilds/${guildId}/expressions`);
+                picker.setLibrary(library);
+            } catch (err) { toastError(err, 'Custom emojis not loaded'); } // the standard ones still work
+        });
     }
 
     /** Confession ban changes are saved instantly; keep any pending form edits across the redraw. */
@@ -740,5 +869,5 @@ async function mountJson(el, guildId, { config }) {
 const TAB_MOUNTERS = {
     settings: mountSettings, levels: mountLevels, tickets: mountTickets, chat: mountChat,
     shop: mountShop, moderation: mountModeration, commands: mountCustomCommands, workflows: mountWorkflows,
-    automod: mountAutomod, feeds: mountFeeds, audit: mountAudit, json: mountJson
+    strictmod: mountStrictmod, automod: mountAutomod, feeds: mountFeeds, audit: mountAudit, json: mountJson
 };

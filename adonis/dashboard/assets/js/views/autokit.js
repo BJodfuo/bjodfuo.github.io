@@ -1,8 +1,8 @@
 // ============================================================
 // SHARED PIECES FOR THE AUTOMATION TABS
 // ============================================================
-// Custom commands, Workflows, AI moderation and Social feeds are all off
-// until a server turns them on (like Dyno). Each tab starts with the same
+// Custom commands, Workflows, Strict moderation, AI moderation and Social
+// feeds are all off until a server turns them on (like Dyno). Each tab starts with the same
 // switch card, lists its template variables the same way and uses the
 // same colour field. No inline styles anywhere (dashboard CSP).
 // ============================================================

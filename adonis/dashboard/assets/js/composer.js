@@ -17,6 +17,7 @@ const POLL_DURATIONS = [[1, '1 hour'], [4, '4 hours'], [8, '8 hours'], [24, '24 
 const BLOCKED_EXTS = new Set(['exe', 'scr', 'bat', 'cmd', 'com', 'msi', 'js', 'mjs', 'vbs', 'vbe', 'ps1', 'jar', 'apk', 'dll', 'lnk', 'hta', 'sh', 'app', 'dmg', 'iso', 'reg', 'wsf', 'cpl', 'html', 'htm', 'svg']);
 const DISCORD_MEDIA = /^https:\/\/(cdn\.discordapp\.com|media\.discordapp\.net)\//;
 const LOTTIE = 3; // StickerFormatType.Lottie
+const CUSTOM_EMOJI = /<a?:\w{2,32}:\d{17,20}>/;
 
 const safeHref = (url) => (/^https:\/\//i.test(url || '') ? url : '#');
 
@@ -123,10 +124,10 @@ export function messageHtml(m, { reply = false, del = false, react = false, poll
 
 /** Apply embed accent colours and poll bar widths (CSSOM, so the CSP needs no inline styles). */
 export function paintEmbeds(root) {
-    $('[data-color]', root).forEach(el => {
+    $$('[data-color]', root).forEach(el => {
         if (/^#[0-9a-f]{6}$/i.test(el.dataset.color)) el.style.borderLeftColor = el.dataset.color;
     });
-    $('[data-pct]', root).forEach(el => {
+    $$('[data-pct]', root).forEach(el => {
         const pct = Number(el.dataset.pct);
         if (Number.isFinite(pct)) el.style.width = `${Math.min(Math.max(pct, 0), 100)}%`;
     });
@@ -165,6 +166,7 @@ export function composerHtml(id, { emojis = false, stickers = false, polls = fal
                 </select>` : ''}
             <span class="small text-body-secondary ms-auto" id="${id}-count">0/${LIMITS.content}</span>
         </div>
+        ${emojis ? html`<div class="adn-composer-preview" id="${id}-preview" hidden></div>` : ''}
         ${emojis || polls ? emojiPickerHtml(`${id}-emoji-panel`) : ''}
         ${stickers ? html`<div class="adn-picker" id="${id}-sticker-panel" hidden>
             <input type="search" class="form-control form-control-sm mb-2" id="${id}-sticker-q" placeholder="Search stickers" aria-label="Search stickers">
@@ -220,6 +222,12 @@ export function createComposer(root, id, { onChange = () => {} } = {}) {
         const n = content.value.length;
         q('count').textContent = `${n}/${LIMITS.content}`;
         q('count').classList.toggle('text-danger', n > LIMITS.content - 100);
+        // A custom emoji is typed as <:name:id>; show what it will look like on Discord.
+        const preview = q('preview');
+        if (preview) {
+            preview.hidden = !CUSTOM_EMOJI.test(content.value);
+            render(preview, preview.hidden ? '' : html`<span class="adn-preview-label">Preview</span>${richText(content.value)}`);
+        }
     };
     content.addEventListener('input', () => { updateCount(); onChange(); });
 
@@ -372,7 +380,7 @@ export function createComposer(root, id, { onChange = () => {} } = {}) {
         if (!chip) return;
         const s = expr.stickers.find(x => x.id === stickerId);
         chip.hidden = !s;
-        render(chip, s ? html`<i class="bi bi-sticky"></i><span>Sticker: <strong>${s.name}</strong>${s.sendsAs === 'image' ? ' (sent as an image)' : ''}</span>
+        render(chip, s ? html`${s.format !== LOTTIE && DISCORD_MEDIA.test(s.url) ? html`<img class="adn-sticker-thumb" src="${s.url}" alt="">` : html`<i class="bi bi-sticky"></i>`}<span>Sticker: <strong>${s.name}</strong>${s.sendsAs === 'image' ? ' (sent as an image)' : ''}</span>
             <button type="button" class="btn-close btn-close-sm ms-auto" data-clear-sticker aria-label="Remove sticker"></button>` : '');
     }
 

@@ -241,6 +241,8 @@ mark { padding: 0 .1em; background: color-mix(in srgb, var(--adn-warning) 45%, t
 .adn-nav-label { margin: 14px 12px 4px; font-size: .72rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--adn-muted); }
 .btn-close-sm { width: .6em; height: .6em; padding: .25em; }
 .adn-w-110 { width: 110px; }
+.adn-w-80 { width: 80px; }
+.adn-w-150 { width: 150px; }
 .adn-swatch { width: 14px; height: 14px; border-radius: 4px; display: inline-block; border: 1px solid var(--adn-border); vertical-align: -2px; }
 
 /* ---------- levels / tickets / feature switches ---------- */
@@ -285,6 +287,9 @@ mark { padding: 0 .1em; background: color-mix(in srgb, var(--adn-warning) 45%, t
 .adn-mention { padding: 0 2px; border-radius: 3px; background: var(--adn-accent-soft); color: var(--adn-accent); }
 
 /* ---------- composer ---------- */
+.adn-composer-preview { margin-top: 8px; padding: 6px 10px; max-height: 140px; overflow-y: auto; border: 1px dashed var(--adn-border); border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .9rem; }
+.adn-preview-label { display: block; font-size: .7rem; font-weight: 600; color: var(--adn-muted); }
+.adn-sticker-thumb { flex: none; width: 40px; height: 40px; object-fit: contain; }
 .adn-reply-chip { display: flex; align-items: center; gap: 8px; padding: 6px 10px; margin-bottom: 6px; border-radius: 8px; background: var(--adn-accent-soft); font-size: .82rem; min-width: 0; }
 .adn-picker { margin-top: 8px; padding: 8px; border: 1px solid var(--adn-border); border-radius: 10px; background: var(--adn-surface-2); }
 .adn-picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 4px; max-height: 220px; overflow-y: auto; }
@@ -393,7 +398,12 @@ mark { padding: 0 .1em; background: color-mix(in srgb, var(--adn-warning) 45%, t
 @keyframes adn-gem-shimmer { 0% { background-position: 130% 0; } 45%, 100% { background-position: -30% 0; } }
 @media (prefers-reduced-motion: reduce) { .adn-gem.is-shimmer::after { animation: none; display: none; } }
 
-/* ---------- automation tabs (custom commands, workflows, AI moderation, feeds) ---------- */
+/* ---------- Ko-fi support page ---------- */
+.btn-kofi { background: #b3352f; border-color: #b3352f; color: #fff; font-weight: 600; }
+.btn-kofi:hover, .btn-kofi:focus-visible, .btn-kofi:active { background: #952b26 !important; border-color: #952b26 !important; color: #fff !important; }
+
+/* ---------- automation tabs (custom commands, workflows, moderation, feeds) ---------- */
+.adn-rule-editor { border: 1px solid var(--adn-border); border-radius: 10px; padding: 1rem; background: var(--adn-surface-2); }
 .adn-w-40 { width: 40px; }
 .adn-trunc { max-width: 28rem; }
 .adn-flow-h { font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--adn-muted); margin: 1.1rem 0 .5rem; }
