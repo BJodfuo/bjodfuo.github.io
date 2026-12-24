@@ -241,6 +241,8 @@ mark { padding: 0 .1em; background: color-mix(in srgb, var(--adn-warning) 45%, t
 .adn-nav-label { margin: 14px 12px 4px; font-size: .72rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--adn-muted); }
 .btn-close-sm { width: .6em; height: .6em; padding: .25em; }
 .adn-w-110 { width: 110px; }
+.adn-w-80 { width: 80px; }
+.adn-w-150 { width: 150px; }
 .adn-swatch { width: 14px; height: 14px; border-radius: 4px; display: inline-block; border: 1px solid var(--adn-border); vertical-align: -2px; }
 
 /* ---------- levels / tickets / feature switches ---------- */
@@ -285,6 +287,9 @@ mark { padding: 0 .1em; background: color-mix(in srgb, var(--adn-warning) 45%, t
 .adn-mention { padding: 0 2px; border-radius: 3px; background: var(--adn-accent-soft); color: var(--adn-accent); }
 
 /* ---------- composer ---------- */
+.adn-composer-preview { margin-top: 8px; padding: 6px 10px; max-height: 140px; overflow-y: auto; border: 1px dashed var(--adn-border); border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .9rem; }
+.adn-preview-label { display: block; font-size: .7rem; font-weight: 600; color: var(--adn-muted); }
+.adn-sticker-thumb { flex: none; width: 40px; height: 40px; object-fit: contain; }
 .adn-reply-chip { display: flex; align-items: center; gap: 8px; padding: 6px 10px; margin-bottom: 6px; border-radius: 8px; background: var(--adn-accent-soft); font-size: .82rem; min-width: 0; }
 .adn-picker { margin-top: 8px; padding: 8px; border: 1px solid var(--adn-border); border-radius: 10px; background: var(--adn-surface-2); }
 .adn-picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 4px; max-height: 220px; overflow-y: auto; }
@@ -342,7 +347,7 @@ mark { padding: 0 .1em; background: color-mix(in srgb, var(--adn-warning) 45%, t
 .adn-file-preview img, .adn-file-preview > .bi { flex: 0 0 40px; width: 40px; height: 40px; object-fit: cover; border-radius: 6px; font-size: 1.6rem; text-align: center; }
 .adn-file-preview > div { flex: 1; min-width: 0; }
 
-/* ---------- Ko-fi supporter gems (economy leaderboard) ----------
+/* ---------- Donatello supporter gems (economy leaderboard) ----------
    --gem-h/-l/-c/-d (highlight, light, core, deep) are set per row by
    views/economy.js through the CSSOM (inline style attributes are
    blocked by the CSP). Name colours are mixed toward white (dark theme)
@@ -393,7 +398,12 @@ mark { padding: 0 .1em; background: color-mix(in srgb, var(--adn-warning) 45%, t
 @keyframes adn-gem-shimmer { 0% { background-position: 130% 0; } 45%, 100% { background-position: -30% 0; } }
 @media (prefers-reduced-motion: reduce) { .adn-gem.is-shimmer::after { animation: none; display: none; } }
 
-/* ---------- automation tabs (custom commands, workflows, AI moderation, feeds) ---------- */
+/* ---------- Donatello support page ---------- */
+.btn-donatello { background: #2563d9; border-color: #2563d9; color: #fff; font-weight: 600; }
+.btn-donatello:hover, .btn-donatello:focus-visible, .btn-donatello:active { background: #1d4fb0 !important; border-color: #1d4fb0 !important; color: #fff !important; }
+
+/* ---------- automation tabs (custom commands, workflows, moderation, feeds) ---------- */
+.adn-rule-editor { border: 1px solid var(--adn-border); border-radius: 10px; padding: 1rem; background: var(--adn-surface-2); }
 .adn-w-40 { width: 40px; }
 .adn-trunc { max-width: 28rem; }
 .adn-flow-h { font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--adn-muted); margin: 1.1rem 0 .5rem; }

@@ -8,6 +8,7 @@
 // ============================================================
 
 import { $, html, raw, render } from '../ui.js';
+import { emojiView } from './autokit.js';
 
 const HEX = /^#[0-9a-f]{6}$/i;
 
@@ -33,6 +34,45 @@ export function roleOptions(roles, selected, { placeholder = 'Choose a role…',
             const reason = disabledIf(r);
             return html`<option value="${r.id}" ${r.id === selected ? raw('selected') : ''} ${reason ? raw('disabled') : ''}>${r.name}${reason ? ` (${reason})` : ''}</option>`;
         })}`;
+}
+
+/** What makes two emoji tokens the same emoji: the id of a custom one, else the character. */
+const emojiKey = (token) => /:(\d{17,20})>$/.exec(token)?.[1] || String(token).replace(/\uFE0F/g, '');
+
+/** Same emojis in two lists, ignoring order. */
+export const sameEmojis = (a, b) => sameIds(a.map(emojiKey), b.map(emojiKey));
+
+/**
+ * Removable chips for a list of emoji tokens ("🔥" or "<:name:id>"). Emojis are
+ * added with add(token), usually from an emoji picker. Returns { add(token), all() }.
+ */
+export function mountEmojiList(el, { value = [], max = 60, empty = 'None', onChange = () => {} }) {
+    let list = [...value];
+    const draw = () => render(el, html`<div class="adn-chips">
+        ${list.length ? list.map((token, i) => html`<span class="adn-chip">${emojiView(token)}
+            <button type="button" class="btn-close" data-emoji-remove="${i}" aria-label="Remove ${token}"></button></span>`)
+            : html`<span class="small text-body-secondary">${empty}</span>`}
+    </div>`);
+    el.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-emoji-remove]');
+        if (!b) return;
+        list = list.filter((_, i) => i !== Number(b.dataset.emojiRemove));
+        draw();
+        onChange();
+    });
+    draw();
+    return {
+        /** Returns an error text, or '' when the emoji was added (or was already listed). */
+        add(token) {
+            if (list.some(t => emojiKey(t) === emojiKey(token))) return '';
+            if (list.length >= max) return `You can list at most ${max} emojis.`;
+            list = [...list, token];
+            draw();
+            onChange();
+            return '';
+        },
+        all: () => [...list]
+    };
 }
 
 /** Same members of two id lists, ignoring order. */
