@@ -1,6 +1,299 @@
 {
-  "generatedAt": null,
+  "generatedAt": "2026-12-25T13:46:59.591Z",
   "groupId": 5661840,
-  "groupName": "",
-  "games": []
+  "groupName": "Pew Studioz",
+  "games": [
+    {
+      "universeId": 6700007054,
+      "rootPlaceId": 120107905002117,
+      "name": "Hex Wreck Beta",
+      "description": "⚠️ A discontinued version from Hex Wreck for people who want to try nostalgic version of Hex Wreck. Though the progress will save on current version too!\n\n💥 Smash into the chaos - it's time to WRECK THE HEXAGONS! 💥\nAre you ready to dominate the arena, or will you get shattered trying?\n\n🏆 Only one player can claim ultimate victory - will it be you?\nDive into the frenzy. Wreck or be wrecked!\n\n🎮 CONTROLS\n\n[ PC / KEYBOARD ]\n\nLShift — Sprint\nSpacebar — Jump\nLCtrl — Shiftlock\nQ — Ability 1 (Primary)\nE — Ability 2 (Secondary)\nR — Ability 3 (Tertiary)\nG — Emote Menu\n\n[ CONSOLE / CONTROLLER ]\n\nL3 (Left Stick Click) — Sprint\nButton X — Ability 1 (Primary)\nButton Y — Ability 2 (Secondary)\nButton B — Ability 3 (Tertiary)\nDPad Down — Emote Menu\n\n⚠️ FAIR PLAY NOTICE: Any form of cheating, exploitation, or script usage will result in an immediate HexCoin Deduction, Data Reset, or Permanent Ban. We maintain a zero-tolerance policy. Play fair!",
+      "playing": 0,
+      "visits": 36293,
+      "favorites": 27,
+      "created": "2024-10-20T17:12:34.573Z",
+      "updated": "2026-12-23T14:25:49.216Z",
+      "upVotes": 74,
+      "downVotes": 33,
+      "icon": "https://tr.rbxcdn.com/180DAY-31ad1d14a0a3859486cab42c4e6664e6/150/150/Image/Png/noFilter",
+      "screenshots": [
+        "https://tr.rbxcdn.com/180DAY-782e3771effe1c0234e62946f36c01bf/768/432/Image/Png/noFilter",
+        "https://tr.rbxcdn.com/180DAY-e67c7e0592d2b0b01710254973e19083/768/432/Image/Png/noFilter"
+      ]
+    },
+    {
+      "universeId": 3505857627,
+      "rootPlaceId": 9383378225,
+      "name": "Lucky Blocks Battleground ∞",
+      "description": "Hello there!\nSorry for not updating this game for soo long,\nIn case you might've seen a button where it said \"Click here for free robux\" was obivously not true and was left by april fools, game got forgotten.\nAfter some time and considerations, i've put some love in it just to care about my legacy creations :)\nWe do not forget about v2 now... or do we...\nWe have other games to work with.\nAnyways, Thanks for playing!",
+      "playing": 0,
+      "visits": 17697,
+      "favorites": 37,
+      "created": "2022-04-16T10:47:52.253Z",
+      "updated": "2026-11-12T08:53:08.272Z",
+      "upVotes": 29,
+      "downVotes": 11,
+      "icon": "https://tr.rbxcdn.com/180DAY-cab8805cb992e253726b1fd20ec8159d/150/150/Image/Png/noFilter",
+      "screenshots": [
+        "https://tr.rbxcdn.com/180DAY-0d6895062bbb299ec321b049daad888d/768/432/Image/Png/noFilter"
+      ]
+    },
+    {
+      "universeId": 6358725487,
+      "rootPlaceId": 18768534364,
+      "name": "[🥇] Ranker",
+      "description": "discontinued, may be released soon\nTHIS IS NOT A GAME! IT MEANT TO BE AUTOMATIC RANKER\n\nGet ranked from pro to the true master! You can select the rank if you meet the requirements.",
+      "playing": 0,
+      "visits": 2034,
+      "favorites": 9,
+      "created": "2024-08-02T16:55:30.703Z",
+      "updated": "2025-12-30T14:56:33.200Z",
+      "upVotes": 20,
+      "downVotes": 7,
+      "icon": "https://tr.rbxcdn.com/180DAY-f95ebb0735d85c35965ae51f1b48b7c7/150/150/Image/Png/noFilter",
+      "screenshots": [
+        "https://tr.rbxcdn.com/180DAY-980ef4b4b4639b6cfe29a484e537e847/768/432/GameMediaItem5/Png/noFilter"
+      ]
+    },
+    {
+      "universeId": 4514309753,
+      "rootPlaceId": 12899996554,
+      "name": "Rule the server!",
+      "description": "",
+      "playing": 0,
+      "visits": 227,
+      "favorites": 0,
+      "created": "2023-03-25T22:57:08.540Z",
+      "updated": "2025-06-22T17:15:42.320Z",
+      "upVotes": 4,
+      "downVotes": 0,
+      "icon": "https://tr.rbxcdn.com/180DAY-f95ebb0735d85c35965ae51f1b48b7c7/150/150/Image/Png/noFilter",
+      "screenshots": [
+        "https://tr.rbxcdn.com/180DAY-980ef4b4b4639b6cfe29a484e537e847/768/432/GameMediaItem11/Png/noFilter"
+      ]
+    },
+    {
+      "universeId": 3278332237,
+      "rootPlaceId": 8608498868,
+      "name": "Obbyverse",
+      "description": "Reworked and revamped version of Infinity Obby!\n\nYou wake up on a floating platform surrounded by an endless sequence of obstacles. The path ahead never ends, and the ground behind you crumbles with every step. There are no safe spots, no distractions, and zero room for error. One wrong step, and you fall into oblivion.\n\n- 🙂 No overthinking, just endless obby that crumbles behind you. Play at your own pace, one slip up and its over.\n- 🔥 Progress through obstacles and different difficulties\n- 💎 Earn currency which will help you a bit\n- 🎮 Just consistent gameplay that never gets boring...",
+      "playing": 0,
+      "visits": 149,
+      "favorites": 1,
+      "created": "2022-01-22T09:33:26.587Z",
+      "updated": "2026-10-24T21:00:53.303Z",
+      "upVotes": 2,
+      "downVotes": 0,
+      "icon": "https://tr.rbxcdn.com/180DAY-6e811686c90417437d80a2f51931cf31/150/150/Image/Png/noFilter",
+      "screenshots": [
+        "https://tr.rbxcdn.com/180DAY-980ef4b4b4639b6cfe29a484e537e847/768/432/GameMediaItem9/Png/noFilter"
+      ]
+    },
+    {
+      "universeId": 6993990123,
+      "rootPlaceId": 113563502080451,
+      "name": "matchmaking version sixty eight",
+      "description": "THIS IS TESTING PLACE FOR MATCHMAKING, NOT A GAME",
+      "playing": 0,
+      "visits": 135,
+      "favorites": 0,
+      "created": "2024-12-28T16:18:18.630Z",
+      "updated": "2026-07-02T15:47:54.800Z",
+      "upVotes": 0,
+      "downVotes": 0,
+      "icon": "https://tr.rbxcdn.com/180DAY-f95ebb0735d85c35965ae51f1b48b7c7/150/150/Image/Png/noFilter",
+      "screenshots": [
+        "https://tr.rbxcdn.com/180DAY-980ef4b4b4639b6cfe29a484e537e847/768/432/GameMediaItem12/Png/noFilter"
+      ]
+    },
+    {
+      "universeId": 6199554062,
+      "rootPlaceId": 18287104648,
+      "name": "BJodfuo's Admin V2",
+      "description": "",
+      "playing": 0,
+      "visits": 120,
+      "favorites": 0,
+      "created": "2024-07-01T09:33:57.527Z",
+      "updated": "2025-06-28T17:34:47.947Z",
+      "upVotes": 1,
+      "downVotes": 1,
+      "icon": "https://tr.rbxcdn.com/180DAY-4d8579ed0e5b00457fa2903969a2eedb/150/150/Image/Png/noFilter",
+      "screenshots": [
+        "https://tr.rbxcdn.com/180DAY-e107a56317609c12ea9ebfa6c2500c03/768/432/Image/Png/noFilter",
+        "https://tr.rbxcdn.com/180DAY-b076385c90546f75fe51979dbcab7480/768/432/Image/Png/noFilter",
+        "https://tr.rbxcdn.com/180DAY-5b2072ffe5ddcc7bd3d334e957640104/768/432/Image/Png/noFilter"
+      ]
+    },
+    {
+      "universeId": 3601841744,
+      "rootPlaceId": 9706918786,
+      "name": "Group PEW Studioz (OFFICIAL GAME)",
+      "description": "Group Game.",
+      "playing": 0,
+      "visits": 101,
+      "favorites": 1,
+      "created": "2022-05-23T13:52:28.470Z",
+      "updated": "2024-11-10T10:49:49.650Z",
+      "upVotes": 2,
+      "downVotes": 0,
+      "icon": "https://tr.rbxcdn.com/180DAY-92809388d192d90ff92406c2e599e070/150/150/Image/Png/noFilter",
+      "screenshots": [
+        "https://tr.rbxcdn.com/180DAY-980ef4b4b4639b6cfe29a484e537e847/768/432/GameMediaItem11/Png/noFilter"
+      ]
+    },
+    {
+      "universeId": 8371559350,
+      "rootPlaceId": 105793602945615,
+      "name": "HUNTERS [under construction]",
+      "description": "[ ⚠️ ] - THE GAME IS ALPHA, MECHANICS AND OTHER STUFF MAY BE CHANGED.\n\n\nWelcome to the game, Where hunters will obivously hunt you down, Theres overlord whos much more powerful and most fearful creature in HUNTERS, Prepare for best and survive as the hunters slowly approach",
+      "playing": 0,
+      "visits": 68,
+      "favorites": 2,
+      "created": "2025-08-07T15:18:32.603Z",
+      "updated": "2026-11-05T19:05:18.833Z",
+      "upVotes": 3,
+      "downVotes": 0,
+      "icon": "https://tr.rbxcdn.com/180DAY-e2e9d9e746d02301acf8673de28d9f34/150/150/Image/Png/noFilter",
+      "screenshots": [
+        "https://tr.rbxcdn.com/180DAY-cd5c8e56fc14f0baf4b4509f74fe9596/768/432/Image/Png/noFilter"
+      ]
+    },
+    {
+      "universeId": 5371814277,
+      "rootPlaceId": 15562183206,
+      "name": "Lucky Block Combat",
+      "description": "",
+      "playing": 0,
+      "visits": 63,
+      "favorites": 0,
+      "created": "2023-12-06T19:43:11.593Z",
+      "updated": "2026-08-17T17:23:34.608Z",
+      "upVotes": 1,
+      "downVotes": 0,
+      "icon": "https://tr.rbxcdn.com/180DAY-f95ebb0735d85c35965ae51f1b48b7c7/150/150/Image/Png/noFilter",
+      "screenshots": [
+        "https://tr.rbxcdn.com/180DAY-980ef4b4b4639b6cfe29a484e537e847/768/432/GameMediaItem7/Png/noFilter"
+      ]
+    },
+    {
+      "universeId": 3223686224,
+      "rootPlaceId": 8427706919,
+      "name": "Obby",
+      "description": "This alpha.\nRules\n Exploiting Will Be Obtained Permament Ban\n Players Must Report Player That Break TOS Or Other Rule Roblox\n Unless if you say you not exploit or exploit they will know u exploit\nCredits\n No One\nPremium Member Will Get\n Multiplier Coin\n Tag Premium EXAM [Premium] [Username] : ...\n Cooming Soon!",
+      "playing": 0,
+      "visits": 44,
+      "favorites": 0,
+      "created": "2022-01-01T23:46:57.703Z",
+      "updated": "2022-05-03T19:52:21.960Z",
+      "upVotes": 1,
+      "downVotes": 0,
+      "icon": "https://tr.rbxcdn.com/180DAY-f95ebb0735d85c35965ae51f1b48b7c7/150/150/Image/Png/noFilter",
+      "screenshots": [
+        "https://tr.rbxcdn.com/180DAY-980ef4b4b4639b6cfe29a484e537e847/768/432/GameMediaItem12/Png/noFilter"
+      ]
+    },
+    {
+      "universeId": 6769753354,
+      "rootPlaceId": 103318054068257,
+      "name": "Seconds.",
+      "description": "As you play this game. The seconds are passing by... Why would anyone play this? Would you want yourself to approve you're worthy? Or you just want to waste some time? No one knows.\n\nDesigned to be most boring game.\nif we want to add updates, we wont shutdown servers.",
+      "playing": 0,
+      "visits": 17,
+      "favorites": 0,
+      "created": "2024-11-07T20:38:43.443Z",
+      "updated": "2026-07-02T15:25:07.335Z",
+      "upVotes": 0,
+      "downVotes": 0,
+      "icon": "https://tr.rbxcdn.com/180DAY-f95ebb0735d85c35965ae51f1b48b7c7/150/150/Image/Png/noFilter",
+      "screenshots": [
+        "https://tr.rbxcdn.com/180DAY-980ef4b4b4639b6cfe29a484e537e847/768/432/GameMediaItem6/Png/noFilter"
+      ]
+    },
+    {
+      "universeId": 9983251021,
+      "rootPlaceId": 85282145197902,
+      "name": "Hex Wreck Alpha",
+      "description": "⚠️ A discontinued version from Hex Wreck for people who want to try nostalgic version of Hex Wreck.",
+      "playing": 0,
+      "visits": 13,
+      "favorites": 1,
+      "created": "2026-04-03T14:50:59.670Z",
+      "updated": "2026-06-24T11:14:55.747Z",
+      "upVotes": 0,
+      "downVotes": 0,
+      "icon": "https://tr.rbxcdn.com/180DAY-b9f86985cff745cfd3cc8f5c1b6ba30d/150/150/Image/Png/noFilter",
+      "screenshots": [
+        "https://tr.rbxcdn.com/180DAY-e150ea478a0cccf502ab7711a60418e7/768/432/Image/Png/noFilter"
+      ]
+    },
+    {
+      "universeId": 1577646786,
+      "rootPlaceId": 4732230028,
+      "name": "Line Runner",
+      "description": "",
+      "playing": 0,
+      "visits": 11,
+      "favorites": 0,
+      "created": "2020-02-25T19:37:00.867Z",
+      "updated": "2026-07-02T16:31:48.882Z",
+      "upVotes": 0,
+      "downVotes": 0,
+      "icon": "https://tr.rbxcdn.com/180DAY-f95ebb0735d85c35965ae51f1b48b7c7/150/150/Image/Png/noFilter",
+      "screenshots": [
+        "https://tr.rbxcdn.com/180DAY-980ef4b4b4639b6cfe29a484e537e847/768/432/GameMediaItem5/Png/noFilter"
+      ]
+    },
+    {
+      "universeId": 10048400882,
+      "rootPlaceId": 105938809205875,
+      "name": "Hex Wreck Testing",
+      "description": "⚠️FOR TESTING PURPOSES ONLY⚠️\n\nThis game is not designed for playing... Mostly only upcoming updates are being tested here!\n\nLink to the original game\nhttps://www.roblox.com/games/120107905002117/Hex-Wreck",
+      "playing": 0,
+      "visits": 10,
+      "favorites": 0,
+      "created": "2026-04-17T22:12:13.629Z",
+      "updated": "2026-12-08T20:54:36.292Z",
+      "upVotes": 1,
+      "downVotes": 0,
+      "icon": "https://tr.rbxcdn.com/180DAY-f3fe633b2d97fcbe12ffe459b7b3e9b4/150/150/Image/Png/noFilter",
+      "screenshots": [
+        "https://tr.rbxcdn.com/180DAY-239b4289210f1be4835b0a76b3b59381/768/432/Image/Png/noFilter"
+      ]
+    },
+    {
+      "universeId": 1952268243,
+      "rootPlaceId": 5588479090,
+      "name": "World Ate",
+      "description": "Helped by #######",
+      "playing": 0,
+      "visits": 9,
+      "favorites": 0,
+      "created": "2020-08-19T12:06:04.470Z",
+      "updated": "2020-08-19T12:41:30.577Z",
+      "upVotes": 0,
+      "downVotes": 0,
+      "icon": "https://tr.rbxcdn.com/180DAY-f95ebb0735d85c35965ae51f1b48b7c7/150/150/Image/Png/noFilter",
+      "screenshots": [
+        "https://tr.rbxcdn.com/180DAY-980ef4b4b4639b6cfe29a484e537e847/768/432/GameMediaItem11/Png/noFilter"
+      ]
+    },
+    {
+      "universeId": 1667439831,
+      "rootPlaceId": 4886344245,
+      "name": "Combat!",
+      "description": "Combat with shift lock switch! B)",
+      "playing": 0,
+      "visits": 5,
+      "favorites": 0,
+      "created": "2020-04-11T17:23:03.470Z",
+      "updated": "2020-04-11T17:34:29.697Z",
+      "upVotes": 0,
+      "downVotes": 0,
+      "icon": "https://tr.rbxcdn.com/180DAY-f95ebb0735d85c35965ae51f1b48b7c7/150/150/Image/Png/noFilter",
+      "screenshots": [
+        "https://tr.rbxcdn.com/180DAY-980ef4b4b4639b6cfe29a484e537e847/768/432/GameMediaItem10/Png/noFilter"
+      ]
+    }
+  ]
 }
