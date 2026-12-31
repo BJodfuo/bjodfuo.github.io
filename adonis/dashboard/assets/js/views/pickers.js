@@ -1,13 +1,13 @@
 // ============================================================
 // SHARED SERVER-VIEW PICKERS
 // ============================================================
-// Channel / role <option> lists and a removable channel-list editor,
+// Channel / role <option> lists, a removable channel-list editor and a colour field,
 // used by the Settings, Levels and Tickets tabs. The dashboard CSP allows
 // no inline style attributes, so colours and widths are applied through
 // the CSSOM by applyDataStyles() after each render.
 // ============================================================
 
-import { $, html, raw, render } from '../ui.js';
+import { $, $$, html, raw, render } from '../ui.js';
 import { emojiView } from './autokit.js';
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -204,4 +204,22 @@ export function userCell(userId, user) {
         ${avatar ? html`<img class="adn-avatar" src="${avatar}" alt="" loading="lazy">` : html`<span class="adn-avatar d-inline-flex align-items-center justify-content-center"><i class="bi bi-person"></i></span>`}
         <div class="lh-sm"><div class="fw-semibold">${user?.name || 'Unknown user'}${user && !user.inServer ? html` <span class="adn-badge" title="Not in this server any more">left</span>` : ''}</div><div class="adn-id">${userId}</div></div>
     </div>`;
+}
+
+/** Native colour picker + text field ('' = the default colour, which the picker shows). */
+export const colorField = (id, value, label, fallback = '#5865f2') => html`<div class="input-group input-group-sm">
+    <input type="color" class="form-control form-control-color" data-color-pick="${id}" value="${HEX.test(value) ? value : fallback}" aria-label="${label} picker">
+    <input type="text" class="form-control" id="${id}" value="${value || ''}" placeholder="Default" maxlength="7" aria-label="${label} (hex, empty for default)">
+</div>`;
+
+export function wireColorFields(root) {
+    $$('[data-color-pick]', root).forEach(pick => {
+        const text = $(`#${pick.dataset.colorPick}`, root);
+        pick.addEventListener('input', () => { text.value = pick.value; text.dispatchEvent(new Event('input', { bubbles: true })); });
+        text.addEventListener('input', () => { if (HEX.test(text.value.trim())) pick.value = text.value.trim(); });
+    });
+}
+
+export function checkColor(value, label) {
+    if (value && !HEX.test(value)) throw new Error(`${label} must be a hex colour like #5865f2, or empty for the default.`);
 }

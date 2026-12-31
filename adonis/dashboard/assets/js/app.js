@@ -77,6 +77,12 @@ events.addEventListener('unauthorized', () => {
     toast('Your session expired. Please sign in again.', 'warning');
     showLogin();
 });
+// Banned from Adonis while signed in: the notice stays on the login screen. (During boot, boot() shows it.)
+events.addEventListener('blacklisted', (e) => {
+    if (!shellShown) return;
+    clearSession();
+    showLogin(e.detail.message);
+});
 $('#wake-retry').addEventListener('click', () => ensureAwake({ force: true }).catch(() => {}));
 
 // ---------- login ----------

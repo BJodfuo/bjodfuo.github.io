@@ -47,11 +47,11 @@ function saveRecent(token) {
 
 const unicodeIndex = new Map(UNICODE_CATEGORIES.flatMap(c => c.items.map(i => [i.char, i])));
 
-/** Markup for a picker panel. id prefixes every element id. */
-export function emojiPickerHtml(id, { caption = '' } = {}) {
+/** Markup for a picker panel. id prefixes every element id. fullCaption: never cut the caption off (short ones only). */
+export function emojiPickerHtml(id, { caption = '', fullCaption = false } = {}) {
     return html`<div class="adn-picker adn-emoji-picker" id="${id}" hidden role="dialog" aria-label="Emoji picker">
         <div class="d-flex gap-2 align-items-center mb-2">
-            ${caption ? html`<span class="small fw-semibold text-truncate" id="${id}-caption">${caption}</span>` : html`<span id="${id}-caption" hidden></span>`}
+            ${caption ? html`<span class="small fw-semibold ${fullCaption ? 'text-nowrap' : 'text-truncate'}" id="${id}-caption">${caption}</span>` : html`<span id="${id}-caption" hidden></span>`}
             <input type="search" class="form-control form-control-sm" id="${id}-q" placeholder="Search emojis" aria-label="Search emojis" autocomplete="off">
             <button type="button" class="btn-close btn-close-sm" id="${id}-close" aria-label="Close emoji picker"></button>
         </div>

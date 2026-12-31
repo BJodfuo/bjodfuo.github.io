@@ -12,31 +12,12 @@ import {
     $, $$, html, raw, render, fmtNum, fmtDate, timeAgo, toast, toastError, withBusy, confirmDialog,
     spinner, emptyState, errorState
 } from '../ui.js';
-import { channelOptions, sameIds, applyDataStyles, userCell } from './pickers.js';
+import { channelOptions, sameIds, applyDataStyles, userCell, colorField, wireColorFields, checkColor } from './pickers.js';
 
 const DEFAULT_PANEL_TITLE = '🎫 Support Tickets';
 const DEFAULT_PANEL_TEXT = 'Need help? Pick a category below and a private ticket channel will be opened for you and our staff.';
 const DEFAULT_COLOR = '#5865f2';
-const HEX = /^#[0-9a-f]{6}$/i;
 const PLACEHOLDERS = '{user} {username} {category} {server} {ticket}';
-
-/** Native colour picker + text field ('' = default colour). */
-const colorField = (id, value, label) => html`<div class="input-group input-group-sm">
-    <input type="color" class="form-control form-control-color" data-color-pick="${id}" value="${HEX.test(value) ? value : DEFAULT_COLOR}" aria-label="${label} picker">
-    <input type="text" class="form-control" id="${id}" value="${value || ''}" placeholder="Default" maxlength="7" aria-label="${label} (hex, empty for default)">
-</div>`;
-
-function wireColorFields(root) {
-    $$('[data-color-pick]', root).forEach(pick => {
-        const text = $(`#${pick.dataset.colorPick}`, root);
-        pick.addEventListener('input', () => { text.value = pick.value; text.dispatchEvent(new Event('input', { bubbles: true })); });
-        text.addEventListener('input', () => { if (HEX.test(text.value.trim())) pick.value = text.value.trim(); });
-    });
-}
-
-function checkColor(value, label) {
-    if (value && !HEX.test(value)) throw new Error(`${label} must be a hex colour like #5865f2, or empty for the default.`);
-}
 
 export async function mountTickets(el, guildId, { detail }) {
     render(el, spinner('Loading tickets…'));

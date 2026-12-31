@@ -25,6 +25,7 @@ import { mountWorkflows } from './workflows.js';
 import { mountAutomod } from './automod.js';
 import { mountStrictmod } from './strictmod.js';
 import { mountFeeds } from './feeds.js';
+import { countingReactionsCard, countingDraft, readCountingDraft, sameCountingReactions, mountCountingReactions } from './countingreactions.js';
 import { channelOptions, mountChannelList, mountEmojiList, sameEmojis, sameIds } from './pickers.js';
 import { emojiPickerHtml, createEmojiPicker } from '../emoji-picker.js';
 
@@ -81,7 +82,7 @@ function editableConfig(c) {
         autoKickNoAvatar: c.autoKickNoAvatar === true,
         confession: { confessionChannel: c.confession.confessionChannel, confessionLogChannel: c.confession.confessionLogChannel, allowAttachments: c.confession.allowAttachments,
             ...(c.confession.authorEdits === undefined ? {} : { authorEdits: c.confession.authorEdits, adminEdits: c.confession.adminEdits }) },
-        counting: c.counting ? { channelId: c.counting.channelId, allowMath: c.counting.allowMath } : null,
+        counting: c.counting ? { channelId: c.counting.channelId, allowMath: c.counting.allowMath, ...(c.counting.reactions ? { reactions: c.counting.reactions } : {}) } : null,
         oneWordStory: c.oneWordStory ? { channelId: c.oneWordStory.channelId } : null,
         // Older backends have no feature switches; leave the key out rather than send nulls.
         ...(c.features ? { features: Object.fromEntries(Object.entries(c.features).map(([k, f]) => [k, { enabled: f.enabled, blockedChannels: [...f.blockedChannels] }])) } : {})
@@ -168,7 +169,9 @@ async function mountSettings(el, guildId, { detail, config }) {
     const hasEmojiRules = Boolean(cfg.expressions.emojiMode && cfg.aiReactions);
     const emojiDraft = () => ({ allowedEmojis: [...(cfg.expressions.allowedEmojis || [])], deniedEmojis: [...(cfg.expressions.deniedEmojis || [])], channelIds: [...(cfg.aiReactions?.channelIds || [])] });
     let emojis = emojiDraft();
-    let library = null; // emojis for the picker, loaded when it is first opened
+    let library = null; // emojis for the pickers, loaded when one is first opened
+    // The counting reactions; null until counting is set up (and on older backends).
+    let countReact = countingDraft(cfg.counting?.reactions);
 
     const draw = () => render(el, html`
         <form id="st-form" novalidate>
@@ -248,7 +251,7 @@ async function mountSettings(el, guildId, { detail, config }) {
                         <select class="form-select form-select-sm" id="st-count" name="counting.channelId">${channelOptions(ch, cfg.counting?.channelId || '')}</select>
                         <div class="d-flex flex-wrap align-items-center gap-3 mt-2 mb-3">
                             <div class="form-check form-switch mb-0"><input class="form-check-input" type="checkbox" role="switch" id="st-math" name="counting.allowMath" ${cfg.counting?.allowMath !== false ? raw('checked') : ''}><label class="form-check-label small" for="st-math">Allow math expressions</label></div>
-                            ${cfg.counting ? html`<span class="adn-badge">Current ${fmtNum(cfg.counting.current)}</span><span class="adn-badge is-accent">High score ${fmtNum(cfg.counting.highestCount)}</span>` : html`<span class="small text-body-secondary">Not set up yet.</span>`}
+                            ${cfg.counting ? html`<span class="adn-badge">Current ${fmtNum(cfg.counting.current)}</span><span class="adn-badge is-accent">High score ${fmtNum(cfg.counting.highestCount)}</span>` : html`<span class="small text-body-secondary">Not set up yet. Save a channel to choose the reactions too.</span>`}
                         </div>
                         <label class="form-label small" for="st-story">One-word story channel</label>
                         <select class="form-select form-select-sm" id="st-story" name="oneWordStory.channelId">${channelOptions(ch, cfg.oneWordStory?.channelId || '')}</select>
@@ -333,6 +336,7 @@ async function mountSettings(el, guildId, { detail, config }) {
                     </div>
                 </section>
             </div>` : ''}
+            ${countReact ? countingReactionsCard() : ''}
             ${cfg.features ? html`<div class="col-12">
                 <section class="adn-card" aria-labelledby="st-feat-h">
                     <div class="adn-card-head"><h2 id="st-feat-h"><i class="bi bi-toggles me-1"></i>Fun &amp; image commands</h2><span class="small text-body-secondary ms-auto">Same as <code>/funconfig</code></span></div>
@@ -427,6 +431,10 @@ async function mountSettings(el, guildId, { detail, config }) {
         const counting = {};
         if (countCh !== (cfg.counting?.channelId || '')) counting.channelId = countCh;
         if ((cfg.counting || countCh) && math !== (cfg.counting?.allowMath !== false)) counting.allowMath = math;
+        if (countReact) {
+            const next = readCountingDraft(countReact);
+            if (!sameCountingReactions(next, cfg.counting.reactions)) counting.reactions = next;
+        }
         if (Object.keys(counting).length) patch.counting = counting;
         const storyCh = v('oneWordStory.channelId').value;
         if (storyCh !== (cfg.oneWordStory?.channelId || '')) patch.oneWordStory = { channelId: storyCh };
@@ -476,9 +484,10 @@ async function mountSettings(el, guildId, { detail, config }) {
             });
         }
         if (hasEmojiRules) wireEmojiRules(form);
+        if (countReact) mountCountingReactions(form, { draft: countReact, onChange: refreshDirty, openLibrary });
         form.addEventListener('input', refreshDirty);
         form.addEventListener('change', refreshDirty);
-        $('#st-discard', el).addEventListener('click', () => { blocked = featureDraft(); emojis = emojiDraft(); draw(); wire(); });
+        $('#st-discard', el).addEventListener('click', () => { resetDrafts(); draw(); wire(); });
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
             let patch;
@@ -488,8 +497,7 @@ async function mountSettings(el, guildId, { detail, config }) {
                 try {
                     cfg = await api.patch(`/guilds/${guildId}/config`, patch);
                     updateMemoConfig(guildId, cfg);
-                    blocked = featureDraft();
-                    emojis = emojiDraft();
+                    resetDrafts();
                     toast('Server settings saved.', 'success');
                     draw(); wire();
                 } catch (err) { toastError(err, 'Not saved'); }
@@ -522,6 +530,21 @@ async function mountSettings(el, guildId, { detail, config }) {
         refreshDirty();
     }
 
+    function resetDrafts() {
+        blocked = featureDraft();
+        emojis = emojiDraft();
+        countReact = countingDraft(cfg.counting?.reactions);
+    }
+
+    /** Give an opened picker this server's custom emojis; they are fetched once. */
+    async function openLibrary(picker) {
+        if (library) return picker.setLibrary(library);
+        try {
+            library = await api.get(`/guilds/${guildId}/expressions`);
+            picker.setLibrary(library);
+        } catch (err) { toastError(err, 'Custom emojis not loaded'); } // the standard ones still work
+    }
+
     /** The AI reaction channels, the allow and deny lists and the emoji picker that fills them. */
     function wireEmojiRules(form) {
         const channels = mountChannelList($('[data-react-channels]', form), {
@@ -543,14 +566,9 @@ async function mountSettings(el, guildId, { detail, config }) {
                 if (problem) toast(problem, 'warning');
             }
         });
-        if (library) picker.setLibrary(library);
-        $('#st-em-add', form).addEventListener('click', async () => {
+        $('#st-em-add', form).addEventListener('click', () => {
             picker.toggle();
-            if (library || !picker.isOpen()) return;
-            try {
-                library = await api.get(`/guilds/${guildId}/expressions`);
-                picker.setLibrary(library);
-            } catch (err) { toastError(err, 'Custom emojis not loaded'); } // the standard ones still work
+            if (picker.isOpen()) openLibrary(picker);
         });
     }
 

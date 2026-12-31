@@ -177,6 +177,7 @@ async function doRequest(path, method, body, timeoutMs, auth) {
             if (json.ok) return json.data;
             const e = json.error || {};
             if (res.status === 401) emit('unauthorized', { message: e.message });
+            if (e.code === 'BLACKLISTED') emit('blacklisted', { message: e.message });
             throw new ApiError(res.status, e.code || 'ERROR', e.message || `Request failed (${res.status}).`, e.details);
         }
 

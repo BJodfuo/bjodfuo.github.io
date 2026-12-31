@@ -2,7 +2,7 @@
 // SERVER TAB: LEVELS  (#/guilds/<id>/levels)
 // ============================================================
 // Dashboard twin of /levelconfig, /levels and /rank:
-//   • settings: on/off, level-up messages, role stacking, no-XP channels
+//   • settings: on/off, level-up messages and their look, role stacking, no-XP channels
 //     (one PATCH with only what changed, behind a save bar)
 //   • reward roles and member XP, saved instantly
 //   • the server leaderboard (top 100)
@@ -15,13 +15,20 @@ import {
     $, html, raw, render, fmtNum, toast, toastError, withBusy, confirmDialog,
     spinner, emptyState, errorState, bindTableFilter
 } from '../ui.js';
-import { channelOptions, roleOptions, mountChannelList, sameIds, applyDataStyles, userCell } from './pickers.js';
+import { channelOptions, roleOptions, mountChannelList, sameIds, applyDataStyles, userCell, colorField, wireColorFields, checkColor } from './pickers.js';
 
 const ANNOUNCE = [
     ['current', 'Where they level up', 'Posted in the channel the member was chatting in.'],
     ['channel', 'In one channel', 'Every level-up goes to the channel you pick.'],
     ['off', 'Don’t announce', 'Levels and rewards still work, silently.']
 ];
+const THUMBNAILS = [['avatar', 'The member’s avatar'], ['server', 'The server icon'], ['none', 'No picture'], ['url', 'Another image…']];
+const EMBED_FIELDS = ['title', 'description', 'color', 'footer', 'thumbnail'];
+const hexColor = (n) => (Number.isInteger(n) ? `#${n.toString(16).padStart(6, '0')}` : '');
+/** The saved embed as the form shows it ('' = default). */
+const embedForm = (e) => ({
+    title: e?.title || '', description: e?.description || '', color: hexColor(e?.color), footer: e?.footer || '', thumbnail: e?.thumbnail || 'avatar'
+});
 const isId = (s) => /^\d{17,20}$/.test(s);
 const pct = (m) => (m.needed ? Math.floor((m.intoLevel / m.needed) * 100) : 0);
 
@@ -101,6 +108,7 @@ export async function mountLevels(el, guildId, { detail }) {
                     </section>
                 </div>
             </div>
+            ${embedCard()}
             <div class="adn-card mt-3 p-3 d-flex align-items-center gap-2 position-sticky bottom-0 shadow" id="lv-savebar" hidden>
                 <i class="bi bi-pencil-square text-warning"></i><span class="small">You have unsaved level settings.</span>
                 <button type="button" class="btn btn-sm btn-outline-secondary ms-auto" id="lv-discard">Discard</button>
@@ -112,6 +120,12 @@ export async function mountLevels(el, guildId, { detail }) {
         ignoredList = mountChannelList($('#lv-ignored', el), {
             channels: switchable, value: ignored,
             onChange: () => { ignored = ignoredList.all(); refreshDirty(); }
+        });
+        wireColorFields(form);
+        $('#lv-em-default', el).addEventListener('click', () => {
+            for (const field of ['title', 'description', 'color', 'footer', 'url']) $(`#lv-em-${field}`, el).value = '';
+            $('#lv-em-thumbnail', el).value = 'avatar';
+            refreshDirty();
         });
         form.addEventListener('input', refreshDirty);
         form.addEventListener('change', refreshDirty);
@@ -133,6 +147,51 @@ export async function mountLevels(el, guildId, { detail }) {
         refreshDirty();
     }
 
+    /** The look of the level-up message. Empty fields use the default, shown as placeholder text. */
+    function embedCard() {
+        const e = embedForm(cfg.embed);
+        const { limits, defaults, placeholders } = rules.embed;
+        const ownImage = !THUMBNAILS.some(([id]) => id === e.thumbnail);
+        return html`<section class="adn-card mt-3" aria-labelledby="lv-em-h">
+            <div class="adn-card-head"><h2 id="lv-em-h"><i class="bi bi-card-text me-1"></i>Level-up embed</h2>
+                <button type="button" class="btn btn-sm btn-outline-secondary ms-auto" id="lv-em-default"><i class="bi bi-arrow-counterclockwise me-1"></i>Use the default</button></div>
+            <div class="adn-card-body">
+                <p class="small text-body-secondary">Leave a field empty to keep the default. In the title, description and footer you can use ${placeholders.map(p => html`<code>${p}</code> `)}. <code>{user}</code> is the username; level-ups never ping anyone. Preview it in Discord with <code>/levelconfig embed</code>.</p>
+                <div class="row g-3">
+                    <div class="col-lg-7">
+                        <label class="form-label small" for="lv-em-title">Title</label>
+                        <input class="form-control form-control-sm mb-3" id="lv-em-title" maxlength="${limits.title}" placeholder="${defaults.title}" value="${e.title}">
+                        <label class="form-label small" for="lv-em-description">Description</label>
+                        <textarea class="form-control form-control-sm" id="lv-em-description" rows="4" maxlength="${limits.description}" placeholder="${defaults.description}">${e.description}</textarea>
+                        <div class="form-text">With your own description, the progress and total XP fields are left out. Use <code>{xp}</code> to show the XP.</div>
+                    </div>
+                    <div class="col-lg-5">
+                        <label class="form-label small" for="lv-em-color">Colour</label>
+                        <div class="mb-3">${colorField('lv-em-color', e.color, 'Embed colour', hexColor(defaults.color))}</div>
+                        <label class="form-label small" for="lv-em-thumbnail">Thumbnail</label>
+                        <select class="form-select form-select-sm" id="lv-em-thumbnail">${THUMBNAILS.map(([id, label]) => html`<option value="${id}" ${id === (ownImage ? 'url' : e.thumbnail) ? raw('selected') : ''}>${label}</option>`)}</select>
+                        <div class="mt-2" id="lv-em-url-wrap" ${ownImage ? '' : raw('hidden')}>
+                            <label class="visually-hidden" for="lv-em-url">Image address</label>
+                            <input type="url" class="form-control form-control-sm" id="lv-em-url" maxlength="${limits.thumbnail}" placeholder="https://…" value="${ownImage ? e.thumbnail : ''}">
+                        </div>
+                        <label class="form-label small mt-3" for="lv-em-footer">Footer</label>
+                        <input class="form-control form-control-sm" id="lv-em-footer" maxlength="${limits.footer}" placeholder="None" value="${e.footer}">
+                    </div>
+                </div>
+            </div>
+        </section>`;
+    }
+
+    /** The embed form's values, in the shape of embedForm(). */
+    function embedDraft() {
+        const value = (field) => $(`#lv-em-${field}`, el).value.trim();
+        const thumbnail = value('thumbnail') === 'url' ? value('url') : value('thumbnail');
+        if (!thumbnail) throw new Error('Enter the image address for the thumbnail.');
+        const draft = { title: value('title'), description: value('description'), color: value('color').toLowerCase(), footer: value('footer'), thumbnail };
+        checkColor(draft.color, 'The embed colour');
+        return draft;
+    }
+
     /** Settings form → PATCH body with only what changed. */
     function diff() {
         const f = $('#lv-form', el);
@@ -146,6 +205,9 @@ export async function mountLevels(el, guildId, { detail }) {
         if (mode !== cfg.announce.mode || channelId !== savedChannel) p.announce = mode === 'channel' ? { mode, channelId } : { mode };
         const next = ignored.filter(id => switchableIds.has(id));
         if (!sameIds(next, cfg.ignored.filter(id => switchableIds.has(id)))) p.ignored = next;
+        const embed = embedDraft();
+        const saved = embedForm(cfg.embed);
+        if (EMBED_FIELDS.some(field => embed[field] !== saved[field])) p.embed = embed; // all defaults = no custom embed
         return p;
     }
 
@@ -155,6 +217,7 @@ export async function mountLevels(el, guildId, { detail }) {
         let dirty = false;
         try { dirty = Object.keys(diff()).length > 0; } catch { dirty = true; }
         $('#lv-savebar', el).hidden = !dirty;
+        $('#lv-em-url-wrap', el).hidden = $('#lv-em-thumbnail', el).value !== 'url';
         $('#lv-ann-ch-wrap', el).hidden = f.querySelector('input[name="announce.mode"]:checked')?.value !== 'channel';
         return dirty;
     }
